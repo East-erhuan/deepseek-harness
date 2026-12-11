@@ -1,6 +1,6 @@
 # DeepSeek Harness · 插件与技能合集
 
-个人在 **DeepSeek Harness（DSH）** 上自建与调优的插件、技能工作台：**7 个插件 + 72 个技能**，覆盖 A 股选股与量化、保险信息披露、内容创作与研究工具。
+个人在 **DeepSeek Harness（DSH）** 上自建与调优的插件、技能工作台：**7 个插件 + 55 个技能**，覆盖 A 股选股与量化、保险信息披露、内容创作与研究工具。
 
 > 仓库话题：[`dsh-plugin`](https://github.com/topics/dsh-plugin) · `deepseek-harness` · `dsh`
 > 在 GitHub 搜索 `dsh-plugin` 话题可以发现更多 DSH 插件。
@@ -17,9 +17,9 @@
 │   ├── dsh-douyin-dashboard/
 │   ├── dsh-douyin-panel/
 │   └── dsh-voicestudio/
-├── skills/                  # 72 个 DSH 技能（SKILL.md 入口）
+├── skills/                  # 55 个 DSH 技能（SKILL.md 入口）
 │   └── README.md            # 分类目录
-├── THIRD-PARTY.md           # 第三方技能来源与许可
+├── THIRD-PARTY.md           # 第三方技能清单（未收录）
 ├── LICENSE
 └── README.md
 ```
@@ -61,12 +61,12 @@ dsh plugin --profile desktop add ./plugins/dsh-tdx-screen
 
 ```powershell
 # Windows
-Copy-Item .\skills\ashare-technical-timing "$env:USERPROFILE\.dsh\skills\" -Recurse -Force
+Copy-Item .\skills\ashare-fundamental-screening "$env:USERPROFILE\.dsh\skills\" -Recurse -Force
 ```
 
 ```bash
 # macOS / Linux
-cp -r ./skills/ashare-technical-timing ~/.dsh/skills/
+cp -r ./skills/ashare-fundamental-screening ~/.dsh/skills/
 ```
 
 完整分类见 [skills/README.md](./skills/README.md)。
@@ -82,8 +82,8 @@ cp -r ./skills/ashare-technical-timing ~/.dsh/skills/
 ## 说明
 
 - 插件按「现状」提供，主要面向个人工作流，接口与数据路径按本地环境设计，移植时请先读各插件 README。
-- 部分技能改编自公开项目或由他人编写，来源与许可见 [THIRD-PARTY.md](./THIRD-PARTY.md)；如原作者不希望被收录，开 issue 即删。
-- 本仓库自建部分采用 MIT 许可；第三方技能遵循各自许可。
+- 仓库只收录本人原创或主导编写的技能与插件；第三方技能未随仓库分发，仅在本文件列出出处，便于追溯。
+- 本仓库采用 MIT 许可。
 
 ## License
 
