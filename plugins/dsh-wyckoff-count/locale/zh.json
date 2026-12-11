@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "威科夫计数法",
+    "description": "输入股票代码，用 Tushare 日线生成威科夫点数图（P&F），按水平计数与垂直计数法推算目标价、支撑阻力与交易计划。",
+    "detail": "docs/DETAIL.md"
+  }
+}

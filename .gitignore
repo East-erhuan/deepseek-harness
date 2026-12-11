@@ -1,0 +1,12 @@
+node_modules/
+.pnpm-store/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+data/
+*.db
+*.sqlite
+*.sqlite3
+.skills-index.json

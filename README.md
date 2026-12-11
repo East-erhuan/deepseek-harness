@@ -1,0 +1,90 @@
+# DeepSeek Harness · 插件与技能合集
+
+个人在 **DeepSeek Harness（DSH）** 上自建与调优的插件、技能工作台：**7 个插件 + 72 个技能**，覆盖 A 股选股与量化、保险信息披露、内容创作与研究工具。
+
+> 仓库话题：[`dsh-plugin`](https://github.com/topics/dsh-plugin) · `deepseek-harness` · `dsh`
+> 在 GitHub 搜索 `dsh-plugin` 话题可以发现更多 DSH 插件。
+
+## 目录结构
+
+```
+.
+├── plugins/                 # DSH 插件（每个目录都是一个可安装的 bundle）
+│   ├── dsh-tdx-screen/
+│   ├── dsh-wyckoff-count/
+│   ├── dsh-owso-dashboard/
+│   ├── dsh-quant-db-refresh/
+│   ├── dsh-douyin-dashboard/
+│   ├── dsh-douyin-panel/
+│   └── dsh-voicestudio/
+├── skills/                  # 72 个 DSH 技能（SKILL.md 入口）
+│   └── README.md            # 分类目录
+├── THIRD-PARTY.md           # 第三方技能来源与许可
+├── LICENSE
+└── README.md
+```
+
+## 插件
+
+| 插件 | 版本 | 做什么 | 运行依赖 |
+|---|---|---|---|
+| [dsh-tdx-screen](./plugins/dsh-tdx-screen/) | 1.0.0 | 通达信选股策略整合：B1 四种口径、B2 强势回调、砖型图红柱，读本地 SQLite 全市场扫描，附 Web 面板与 CSV 导出 | 本地通达信行情库（SQLite） |
+| [dsh-wyckoff-count](./plugins/dsh-wyckoff-count/) | 0.3.0 | 威科夫点数图计数法：自动选格、水平/垂直计数目标价、量价背离、周线共振，可导出 SVG | Tushare token（`WYCKOFF_TUSHARE_TOKEN`） |
+| [dsh-owso-dashboard](./plugins/dsh-owso-dashboard/) | 0.1.0 | owso 市场看板的 DSH 原生面板：状态机仓位上限、0AMV 活筹、市场广度、涨停梯队、风险水位 | owso daily 快照 |
+| [dsh-quant-db-refresh](./plugins/dsh-quant-db-refresh/) | 0.1.0 | 量化数据库日更面板：三个行情库自动更新、覆盖热力图、完整性核查、可编辑定时任务 | 本地行情库 + Tushare |
+| [dsh-douyin-dashboard](./plugins/dsh-douyin-dashboard/) | 0.1.0 | 抖音内容复盘看板：作品、互动、粉丝、内容线与投资线，每日自动刷新 | 抖音数据目录 |
+| [dsh-voicestudio](./plugins/dsh-voicestudio/) | 1.0.0 | 用 MCP 接入本机 VoiceStudio：语音合成、声音克隆与设计、音频转录、视频配音 | 本机 VoiceStudio（`127.0.0.1:3900`） |
+| [dsh-douyin-panel](./plugins/dsh-douyin-panel/) | 0.1.0 | 早期抖音面板版本，保留作存档（后继为 `dsh-douyin-dashboard`） | — |
+
+每个插件都是标准的 DSH bundle：`package.json` + `cordis.patch.yml` + `lib/`，安装后由 DSH 的插件加载器挂载，面板类插件会出现在右侧栏。
+
+## 安装
+
+### 插件
+
+推荐用 DSH 桌面端的插件面板安装：**插件 → 安装 → 选择本地目录**，指向 `plugins/<插件名>`。
+
+命令行安装（`dsh plugin` 会把参数转发给 profile 目录的 pnpm）：
+
+```bash
+git clone https://github.com/East-erhuan/deepseek-harness.git
+cd deepseek-harness
+
+dsh plugin --profile desktop add ./plugins/dsh-tdx-screen
+```
+
+安装后在插件面板里确认已启用；带右侧栏的插件（owso / 抖音 / 量化库 / 选股）会出现在面板列表中。
+
+### 技能
+
+把需要的技能目录复制到 DSH 的 skills 目录：
+
+```powershell
+# Windows
+Copy-Item .\skills\ashare-technical-timing "$env:USERPROFILE\.dsh\skills\" -Recurse -Force
+```
+
+```bash
+# macOS / Linux
+cp -r ./skills/ashare-technical-timing ~/.dsh/skills/
+```
+
+完整分类见 [skills/README.md](./skills/README.md)。
+
+## 环境变量与密钥
+
+仓库里**不包含任何 API key / token**。需要凭据的插件通过环境变量读取：
+
+| 变量 | 用于 | 说明 |
+|---|---|---|
+| `WYCKOFF_TUSHARE_TOKEN` | `dsh-wyckoff-count` | Tushare Pro token；未设置时插件会给出明确报错 |
+
+## 说明
+
+- 插件按「现状」提供，主要面向个人工作流，接口与数据路径按本地环境设计，移植时请先读各插件 README。
+- 部分技能改编自公开项目或由他人编写，来源与许可见 [THIRD-PARTY.md](./THIRD-PARTY.md)；如原作者不希望被收录，开 issue 即删。
+- 本仓库自建部分采用 MIT 许可；第三方技能遵循各自许可。
+
+## License
+
+[MIT](./LICENSE) © 2026 East-erhuan

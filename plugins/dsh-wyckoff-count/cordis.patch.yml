@@ -1,0 +1,6 @@
+# 威科夫计数法：Host 半边（Tushare 抓取 + 点数图引擎 + 工具 + 页面路由）。
+# 浏览器半边由 package.json 的 dsh.client 声明加载。
+- insert:
+    - id: wyckoff-count
+      name: 'dsh-wyckoff-count'
+      config: {}

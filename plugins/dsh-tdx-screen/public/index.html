@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>通达信选股</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail">
+        <div class="rail-head">
+          <div class="brand">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <rect x="2" y="13" width="4" height="9" rx="1" fill="currentColor" opacity=".45" />
+              <rect x="8" y="7" width="4" height="15" rx="1" fill="currentColor" opacity=".75" />
+              <rect x="14" y="10" width="4" height="12" rx="1" fill="currentColor" />
+              <circle cx="19" cy="6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path d="M21.6 8.6 23 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span data-i18n="title">通达信选股</span>
+          </div>
+        </div>
+
+        <div class="rail-body">
+          <section class="group">
+            <h2 data-i18n="gStrategy">策略</h2>
+            <div id="strategyList" class="chips"></div>
+            <div class="row-actions">
+              <button type="button" class="link" data-preset="all" data-i18n="pAll">全选</button>
+              <button type="button" class="link" data-preset="b1all" data-i18n="pB1">只看 B1 家族</button>
+              <button type="button" class="link" data-preset="none" data-i18n="pNone">清空</button>
+            </div>
+          </section>
+
+          <section class="group">
+            <h2 data-i18n="gBase">基础</h2>
+            <label class="field">
+              <span data-i18n="fDate">交易日</span>
+              <input id="endDate" type="date" />
+            </label>
+            <label class="field">
+              <span data-i18n="fLookback">回看窗口</span>
+              <select id="lookback">
+                <option value="150">150 根</option>
+                <option value="200" selected>200 根</option>
+                <option value="250">250 根</option>
+                <option value="300">300 根</option>
+                <option value="400">400 根</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="group">
+            <h2 data-i18n="gFilter">过滤</h2>
+            <label class="switch"><input id="excludeSt" type="checkbox" checked /><span>排除 ST / 退市</span></label>
+            <label class="switch"><input id="excludeBj" type="checkbox" checked /><span>排除北交所</span></label>
+            <label class="switch"><input id="requireLatest" type="checkbox" checked /><span>只看当日有成交</span></label>
+            <label class="switch" title="原「B1 原始版」里的 C>ZXDKX，已降级为过滤器：勾上等于回到原始版口径"><input id="aboveKx" type="checkbox" /><span>只要收盘 &gt; 多空线</span></label>
+            <div class="grid2">
+              <label class="field">
+                <span data-i18n="fMinAmount">成交额≥(亿)</span>
+                <input id="minAmount" type="number" min="0" step="0.5" value="0" />
+              </label>
+              <label class="field">
+                <span data-i18n="fMinMv">市值≥(亿)</span>
+                <input id="minMv" type="number" min="0" step="10" value="0" />
+              </label>
+              <label class="field">
+                <span data-i18n="fMaxMv">市值≤(亿)</span>
+                <input id="maxMv" type="number" min="0" step="100" value="0" />
+              </label>
+              <label class="field" title="填 7 = 把今天跌 7% 及以上的剔除掉（只留涨跌幅 > -7）；0 = 不过滤">
+                <span data-i18n="fMaxDrop">剔除跌幅≥(%)</span>
+                <input id="maxDrop" type="number" min="0" max="30" step="1" value="0" placeholder="0 = 不过滤" />
+              </label>
+            </div>
+            <label class="field" title="振幅上限：今天 (最高-最低)/昨收 超过它就不看。walk-forward 实测振幅是唯一稳定为正的维度（≤4 时 20 日超额 +0.18pp），但它每天命中全市场一半以上，当过滤器用，别当信号">
+              <span data-i18n="fMaxAmp">振幅≤(%)</span>
+              <input id="maxAmp" type="number" min="0" max="30" step="0.5" value="0" placeholder="0 = 不过滤" />
+            </label>
+          </section>
+
+          <section class="group collapsible" id="paramGroup">
+            <h2>
+              <button type="button" class="fold" id="paramToggle" aria-expanded="false">
+                <span data-i18n="gParam">策略参数</span>
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </button>
+            </h2>
+            <div class="fold-body" id="paramBody" hidden>
+              <label class="field"><span>J 上限（B1）</span><input id="p_jMax" type="number" step="1" value="13" /></label>
+              <label class="field"><span>量能倍数（B1 异动）</span><input id="p_volRatio" type="number" step="0.1" value="3.5" /></label>
+              <label class="field"><span>B2 涨幅门槛(%)</span><input id="p_b2MinPct" type="number" step="0.05" value="3.95" /></label>
+              <label class="field"><span>B2 J 上限</span><input id="p_b2JMax" type="number" step="1" value="55" /></label>
+              <label class="field"><span>缩量版振幅上限(%)</span><input id="p_shrinkMaxAmp" type="number" step="0.5" value="4" /></label>
+              <label class="field"><span>缩量版涨跌幅下限(%)</span><input id="p_shrinkMinPct" type="number" step="0.1" value="-2" /></label>
+              <label class="field"><span>缩量版涨跌幅上限(%)</span><input id="p_shrinkMaxPct" type="number" step="0.1" value="1.8" /></label>
+              <label class="field"><span>砖型图红/绿下限</span><input id="p_brickRatio" type="number" step="0.05" value="0.6667" /></label>
+              <div class="hint">以上为四个源码的固定值，默认即源码口径。改动等于自己造参数，请在笔记里记下试过哪些值（调参次数越多，回测越不可信）。</div>
+            </div>
+          </section>
+
+          <section class="group">
+            <button type="button" class="primary" id="runBtn"><span data-i18n="run">开始选股</span></button>
+            <button type="button" class="ghost" id="rescanBtn"><span data-i18n="rescan">强制重扫数据库</span></button>
+          </section>
+        </div>
+
+        <div class="rail-foot">
+          <div id="dbBadge" class="badge">…</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="stats" id="stats"></div>
+          <div class="top-actions">
+            <button type="button" class="ghost small" id="txtBtn" disabled title="同花顺自选股导入格式：一行一个 6 位代码">
+              <span data-i18n="exportTxt">导出 TXT</span>
+            </button>
+            <button type="button" class="ghost small" id="exportBtn" disabled><span data-i18n="export">导出 CSV</span></button>
+          </div>
+        </header>
+
+        <div class="meta" id="meta"></div>
+
+        <div class="table-wrap" id="tableWrap">
+          <div class="empty" id="empty">
+            <div class="empty-icon">⌁</div>
+            <p data-i18n="emptyTitle">还没有选股结果</p>
+            <p class="dim" data-i18n="emptyHint">左侧挑策略、设好过滤，点「开始选股」。首次扫描读本地库约 8 秒，之后同一天重跑走内存缓存。</p>
+          </div>
+          <table id="resultTable" hidden>
+            <thead><tr id="headRow"></tr></thead>
+            <tbody id="bodyRows"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <div class="drawer" id="drawer" hidden>
+      <div class="drawer-panel">
+        <div class="drawer-head">
+          <div id="drawerTitle" class="drawer-title">—</div>
+          <button type="button" class="icon-btn" id="drawerClose" aria-label="close">✕</button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

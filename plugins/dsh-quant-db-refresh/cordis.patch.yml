@@ -1,0 +1,4 @@
+- insert:
+    - id: quant-db-refresh
+      name: 'dsh-quant-db-refresh'
+      config: {}

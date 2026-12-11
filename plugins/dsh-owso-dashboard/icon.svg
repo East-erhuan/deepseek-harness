@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="64" height="64" fill="none">
+  <title>owso 看板</title>
+  <rect x="1.5" y="1.5" width="21" height="21" rx="5.5" stroke="currentColor" stroke-width="1.4" opacity=".28"/>
+  <path d="M4 16.4l3.6-4.6 3.2 2.7L15 8.6l3.2 2.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4.6 20.4v-2.6M9.1 20.4v-3.6M13.6 20.4v-2.4M18.1 20.4v-4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M4 4.4v16.2h16.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+  <circle cx="7.6" cy="11.8" r="1.35" fill="currentColor"/>
+  <circle cx="15" cy="8.6" r="1.35" fill="currentColor" opacity=".7"/>
+</svg>

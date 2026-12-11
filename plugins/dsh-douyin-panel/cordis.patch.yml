@@ -1,0 +1,5 @@
+- insert:
+    - id: douyin-panel
+      name: '@local/dsh-douyin-panel'
+      config:
+        dataDir: 'E:\Deepseek Harness Doc\10-内容创作\douyin-dashboard'

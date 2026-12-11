@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "量化数据库日更",
+    "description": "三个本地行情库（local_kline.db / daily_basic.db / stk_limit.db）的自动更新、覆盖热力图、完整性核查，以及受 Tushare 发布窗口约束的可编辑定时任务，支持手动刷新。",
+    "detail": "docs/DETAIL.md"
+  }
+}

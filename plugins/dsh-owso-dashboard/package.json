@@ -1,0 +1,47 @@
+{
+  "name": "dsh-owso-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "owso 市场看板：DSH 原生面板直读 daily 快照，给出状态机仓位上限、0AMV 活筹、市场广度、涨停梯队与风险水位，支持一键刷新数据与打开完整看板。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "lib",
+    "docs",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "owso",
+    "market-dashboard",
+    "a-share",
+    "0amv",
+    "deepseek-harness"
+  ],
+  "license": "MIT"
+}

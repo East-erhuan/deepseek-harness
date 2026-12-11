@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "VoiceStudio",
+    "description": "Connects the VoiceStudio app running on this machine (127.0.0.1:3900) to the agent as mcp__voicestudio__* tools: local text-to-speech in 646 languages, voice cloning and voice design, audio transcription, and video-dubbing jobs. Nothing is uploaded to a cloud service; synthesis runs on your own GPU. VoiceStudio must be open — the connection keeps retrying, so opening the app later is enough, no restart. The first speech generation downloads the default OmniVoice model (about 2.3 GB). Voice cloning requires the speaker's permission; the default OmniVoice weights are non-commercial (CC-BY-NC).",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Wyckoff Count",
+    "description": "Turn a Tushare daily series into a Wyckoff point-and-figure chart, then project price targets with horizontal and vertical counts."
+  }
+}

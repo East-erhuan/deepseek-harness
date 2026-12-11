@@ -1,0 +1,29 @@
+# dsh-voicestudio bundle patch: mounts the VoiceStudio MCP server.
+#
+# VoiceStudio (https://github.com/debpalash/VoiceStudio) mounts its MCP endpoint
+# on the running local backend at http://127.0.0.1:3900/mcp/ — nothing extra to
+# start once the desktop app is open. Tools then appear to the agent as
+# mcp__voicestudio__<tool>.
+#
+# failOnStartupError stays false: the descriptor still installs and the harness
+# still boots when VoiceStudio is not running. The supervisor keeps retrying with
+# backoff, so starting VoiceStudio later brings the tools in without a restart.
+
+- insert:
+    - id: voicestudio-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: voicestudio
+        transport: streamable-http
+        url: http://127.0.0.1:3900/mcp/
+        headers:
+          X-OmniVoice-Client-Id: dsh
+        # Speech generation can wait on a cold model load / queue; the default
+        # 60 s tool timeout is too short for a first render.
+        toolCallTimeoutMs: 600000
+        failOnStartupError: false
+        reconnect:
+          enabled: true
+          initialDelayMs: 2000
+          maxDelayMs: 30000
+          maxAttempts: 120

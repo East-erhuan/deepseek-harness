@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Quant DB Refresh",
+    "description": "Auto-refresh, coverage heatmap, integrity audit and an editable (Tushare-window constrained) schedule for the three local market databases local_kline.db / daily_basic.db / stk_limit.db, plus manual refresh.",
+    "detail": "docs/DETAIL.md"
+  }
+}

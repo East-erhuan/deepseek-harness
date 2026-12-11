@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "TDX stock screening",
+    "description": "Runs the three Tongdaxin strategies as one pipeline over a local SQLite daily-bar database — B1 (oversold KDJ with the trend-line cross, a volume multiple, or a small-body pullback), B2 (strong pullback continuation) and the brick-chart red bar — with no network access. Forward-adjusted prices follow qfq = raw × adj_factor ÷ latest adj_factor. Ask the agent for tdx_screen to screen the whole market, tdx_stock for one symbol's diagnosis and tdx_db_status for data freshness; the panel under the sidebar entry \"通达信选股\" switches strategies, tunes parameters, filters by turnover and market cap and can drop names that fell past a one-day loss limit, opens a row for detail, and exports the result as CSV or as a Tonghuashun (同花顺) watchlist txt — one six-digit code per line, no BOM, CRLF endings — ready to import. The plugin only reads the local database: it never writes to it or uploads anything, and disabling the plugin removes both the tools and the panel.",
+    "detail": "docs/DETAIL.md"
+  }
+}

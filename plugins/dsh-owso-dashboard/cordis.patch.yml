@@ -1,0 +1,4 @@
+- insert:
+    - id: owso-dashboard
+      name: 'dsh-owso-dashboard'
+      config: {}

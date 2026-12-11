@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>威科夫计数法</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke-linecap="round">
+          <path d="M6 24l4-4M10 24l-4-4" stroke="#e5484d" stroke-width="2.2"/>
+          <path d="M14 18l4-4M18 18l-4-4" stroke="#e5484d" stroke-width="2.2"/>
+          <circle cx="22" cy="10" r="2.4" stroke="#2fa36b" stroke-width="2"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1 data-i18n="title">威科夫计数法</h1>
+        <p data-i18n="subtitle">点数图 · 水平/垂直计数 · 目标价推算</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="src-badge" id="srcBadge">Tushare · 前复权</span>
+      <span class="src-badge ghost" data-i18n="disclaimerShort">计数是量度，不是保证</span>
+    </div>
+  </header>
+
+  <section class="controls">
+    <label class="field grow">
+      <span data-i18n="code">股票代码</span>
+      <input id="code" autocomplete="off" spellcheck="false" placeholder="600519 / 000001.SZ">
+    </label>
+    <label class="field">
+      <span data-i18n="span">回看区间</span>
+      <select id="days">
+        <option value="360">近 1 年</option>
+        <option value="720" selected>近 2 年</option>
+        <option value="1080">近 3 年</option>
+        <option value="1800">近 5 年</option>
+      </select>
+    </label>
+    <label class="field">
+      <span data-i18n="box">格子大小</span>
+      <select id="boxMode">
+        <option value="auto" selected>自动（ATR）</option>
+        <option value="manual">手动</option>
+      </select>
+    </label>
+    <label class="field narrow">
+      <span data-i18n="boxManual">数值</span>
+      <input id="box" type="number" min="0.01" step="0.01" placeholder="自动" disabled>
+    </label>
+    <label class="field">
+      <span data-i18n="reversal">反转格数</span>
+      <select id="reversal">
+        <option value="1">1 格</option>
+        <option value="2">2 格</option>
+        <option value="3" selected>3 格</option>
+        <option value="5">5 格</option>
+      </select>
+    </label>
+    <label class="field">
+      <span data-i18n="adj">复权</span>
+      <select id="adj">
+        <option value="qfq" selected>前复权</option>
+        <option value="none">不复权</option>
+      </select>
+    </label>
+    <button id="go" class="primary" type="button" data-i18n="run">生成点数图</button>
+    <button id="save" class="ghost" type="button" data-i18n="save">保存到本地</button>
+  </section>
+
+  <section class="savebar" id="savebar" hidden>
+    <label class="field grow">
+      <span data-i18n="saveDir">保存目录（绝对路径，留空用默认）</span>
+      <input id="saveDir" autocomplete="off" spellcheck="false" placeholder="默认：reports\威科夫图">
+    </label>
+    <button id="saveGo" class="primary" type="button" data-i18n="saveGo">保存当前点数图</button>
+    <span class="savehint" id="saveHint"></span>
+  </section>
+
+  <div class="quick" id="quick"></div>
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="grid">
+    <div class="card chart-card">
+      <div class="card-head">
+        <div class="card-title">
+          <h2 id="stockTitle">—</h2>
+          <span class="meta" id="stockMeta"></span>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <div class="empty" id="chartEmpty">
+          <p data-i18n="emptyTitle">输入股票代码，生成点数图</p>
+          <p class="hint" data-i18n="emptyHint">格子大小决定灵敏度：格子越小，噪音越多；3 格反转是经典设置。</p>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw x"></i>X 上涨列</span>
+        <span><i class="sw o"></i>O 下跌列</span>
+        <span><i class="sw dash support"></i>支撑/阻力</span>
+        <span><i class="sw dash target"></i>计数目标</span>
+        <span><i class="sw dot stop"></i>止损</span>
+        <span><i class="sw vol"></i>每列成交量</span>
+        <span class="legend-note" id="legendNote"></span>
+      </div>
+    </div>
+
+    <aside class="side" id="side">
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="count">威科夫计数</h2><span class="meta" id="phaseBadge"></span></div>
+        <div id="countBox" class="stack"><p class="ph" data-i18n="waiting">等待生成</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="plan">交易计划</h2></div>
+        <div id="planBox" class="stack"><p class="ph" data-i18n="waiting">等待生成</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="volume">量价背离</h2><span class="meta" id="volBadge"></span></div>
+        <div id="volBox" class="stack"><p class="ph" data-i18n="waiting">等待生成</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="resonance">双周期共振</h2><span class="meta" id="resBadge"></span></div>
+        <div id="resBox" class="stack"><p class="ph" data-i18n="waiting">等待生成</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="events">威科夫事件</h2></div>
+        <div id="eventBox" class="stack"><p class="ph" data-i18n="waiting">等待生成</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="confidence">计数置信度</h2></div>
+        <div id="confBox" class="stack"><p class="ph" data-i18n="waiting">等待生成</p></div>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="foot">
+    <span data-i18n="footLeft">数据：Tushare daily + adj_factor，前复权由原始价 × 复权因子 ÷ 最新因子实时换算。</span>
+    <span data-i18n="footRight">威科夫计数法源自 Richard Wyckoff 的因果量度：横盘筑因，突破结果。</span>
+  </footer>
+</div>
+<script src="./chart.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "name": "dsh-quant-db-refresh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "量化数据库日更面板：三个本地行情库的自动更新、覆盖热力图、完整性核查，以及受 Tushare 发布窗口约束的可编辑定时任务。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "lib",
+    "docs",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "quant",
+    "sqlite",
+    "tushare",
+    "database-refresh",
+    "deepseek-harness"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "VoiceStudio 本地语音",
+    "description": "把本机运行的 VoiceStudio（127.0.0.1:3900）接成 mcp__voicestudio__* 工具：646 种语言的本地语音合成、声音克隆与声音设计、音频转录、视频配音任务。音频不上传云端，合成跑在你这台机器的 GPU 上。需要 VoiceStudio 处于打开状态；连接会自动重试，稍后打开应用即可，无需重启 DSH。首次合成会下载默认 OmniVoice 模型（约 2.3 GB）。克隆他人音色必须先取得本人许可；默认 OmniVoice 权重为非商用许可（CC-BY-NC）。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

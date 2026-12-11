@@ -1,0 +1,48 @@
+{
+  "name": "dsh-wyckoff-count",
+  "version": "0.3.0",
+  "private": true,
+  "description": "威科夫点数图计数法：拉取 Tushare 日线，生成点数图并按水平/垂直计数法预测目标价，附成交量 P&F 量价背离、周线共振过滤，可把点数图保存为独立 SVG",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "lib",
+    "public",
+    "docs",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "wyckoff",
+    "point-and-figure",
+    "tushare",
+    "a-share",
+    "deepseek-harness"
+  ],
+  "license": "MIT"
+}

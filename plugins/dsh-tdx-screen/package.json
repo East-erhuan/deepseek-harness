@@ -1,0 +1,51 @@
+{
+  "name": "dsh-tdx-screen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "通达信选股策略整合：B1（四种口径）、B2 强势回调、砖型图红柱选股，直接读本地 SQLite 行情库（前复权）全市场扫描，附 Web 面板与 CSV 导出。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "lib",
+    "public",
+    "docs",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "tdx",
+    "tongdaxin",
+    "stock-screening",
+    "a-share",
+    "b1",
+    "b2",
+    "brick",
+    "deepseek-harness"
+  ],
+  "license": "MIT"
+}

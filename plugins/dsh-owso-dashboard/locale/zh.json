@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "owso 看板",
+    "description": "在 DSH 里看 owso 市场看板：状态机仓位上限、0AMV 活筹、市场广度、涨停梯队与风险水位，支持一键刷新数据与打开完整看板。",
+    "detail": "docs/DETAIL.md"
+  }
+}

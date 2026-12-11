@@ -1,0 +1,6 @@
+# 通达信选股策略整合 —— Host 半边：本地 SQLite 行情库 + 指标引擎 + 策略 + 工具 + 页面路由。
+# 浏览器半边由 package.json 的 dsh.client 声明加载。
+- insert:
+    - id: tdx-screen
+      name: 'dsh-tdx-screen'
+      config: {}

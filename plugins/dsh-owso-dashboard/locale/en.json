@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "owso Dashboard",
+    "description": "The owso market dashboard inside DSH: regime-driven position cap, 0AMV float-cap activity, market breadth, limit-up ladder and risk gauges, with one-click refresh and a link to the full board.",
+    "detail": "docs/DETAIL.md"
+  }
+}
