@@ -1,8 +1,9 @@
 # owso 看板插件（dsh-owso-dashboard）
 
-把 `market-dashboard` 的 owso 市场看板搬进 DSH：侧栏多一个「owso 看板」入口，中间面板按**宏观 → 大盘 → 板块 → 个股**四段排布（宏观：估值与性价比 / 风险水位 / 两融余额 / 国家队 ETF 放量；大盘：状态机仓位、0AMV 活筹、指数与 0AMV 图、市场广度 / 涨跌分布 / 情绪温度 / 风格四象限 / 大小盘；板块：申万强弱、轮动与资金流、题材热榜、每日热点、情绪周期、涨停梯队（按板块 × 连板归类、最强板块置顶）；个股：涨停分布与主力资金），右上角可以一键刷新数据、一键打开完整看板。
+把 `market-dashboard` 的 owso 市场看板搬进 DSH：侧栏多一个「owso 看板」入口，中间面板按**宏观 → 大盘 → 板块 → 短线增强 → 个股**排布（宏观：估值与性价比 / 风险水位 / 两融余额 / 国家队 ETF 放量；大盘：状态机仓位、0AMV 活筹、指数与 0AMV 图、市场广度 / 涨跌分布 / 情绪温度 / 风格四象限 / 大小盘；板块：申万强弱、轮动与资金流、题材热榜、每日热点、情绪周期、涨停梯队（按板块 × 连板归类、最强板块置顶）；**短线增强（2026-12-22 新增）**：THS 短线情绪指数、同花顺涨停全览（封单 / 首封 / 原因）、连板梯队与晋级率、强势概念 / 行业（多周期涨幅 + 涨停家数 + 龙头）、同花顺人气榜（强势个股）、龙虎榜（净买榜 / 机构净买 / 活跃席位）；个股：涨停分布与主力资金），右上角可以一键刷新数据、一键打开完整看板。
 
 面板读数直接读 `market-dashboard\out\snapshot_<日期>.json`，那是 `build.py` 每次重算同时写给完整看板的数据，所以两边永远一致，不需要在插件里重算任何指标。
+短线增强（`payload.short`）由 `market-dashboard\short_term.py` 生成：本地库（`dashboard.db` 的 `limit_d` / `mfdc` / 新表 `lhb`、`lhb_inst`，`local_kline.db`、`daily_basic.db`）与同花顺增补库（`E:\Quant\data\ths_extra.db` 的涨停池 / 人气榜 / 概念行业指数，`ref.db` 的 `ths_member` 成分）合并。同花顺数据日可能落后于本地日线，卡片标题和分节条会标 THS 日期与「滞后 N 日」。
 
 ## 安装
 
@@ -15,6 +16,7 @@ plugin_manager action=install_bundle target=E:\Deepseek Harness Doc\05-选股策
 ## 依赖
 
 - 同级目录 `..\market-dashboard\` 这只看板工程（`auto_update.py` / `build.py` / `out\`）。
+- 同花顺增补库 `E:\Quant\data\ths_extra.db`（`E:\Quant\scripts\ths_supplement_sync.py` 维护；`auto_update.py` 会调 `sync-daily` 增量补新交易日，上游不可达时跳过）。
 - 一个装了 tushare 的 Python：默认自动找 `..\..\02-量化环境\.venv\Scripts\python.exe`（计划任务用的那个），找不到才退回 PATH 上的 `python`。Tushare token 在 `C:\Users\24128\.dsh\secrets\tushare.token`，取不到时 `web_fallback.py` 会走新浪 / 东财。
 - Node ≥ 22.19（DSH 自带）。
 
@@ -38,4 +40,18 @@ owso-dashboard/
   docs/DETAIL.md        # 面板字段、数据来源、配置项、排错
 ```
 
+完整看板（`/owso/dashboard`）的 `template.html` 也同步渲染了这段「短线增强」（`review7` 仍只在 DSH 面板）；
+两者读同一份 snapshot。2026-12-22 起 `/owso/api/summary` 的 `short` 字段、`owso_status` 可读版都带上了
+涨停池 / 连板晋级 / 强势概念 / 人气榜 / 龙虎榜。`lib/index.js` 额外 `export { compact }` 供离线 SSR 自检用
+（`OWSO_SUMMARY_FILE` 喂摘要给 `scripts/ssr-check.mjs`、`scripts/preview.mjs`）。
+
 改完 `lib/` 下的文件，`set_plugin` 关一次再开一次（entry id `include:owso-dashboard`）即可热重载；刷新页面看 Client 半边。
+
+## 0.2.0 更新（2026-12-22）
+
+- [CHANGELOG.md](./CHANGELOG.md) — 本次更新说明（新增模块 / 口径 / 实测 / 兼容性）
+- [docs/UPGRADE-0.2.0.md](./docs/UPGRADE-0.2.0.md) — 完整升级记录与数据核对
+- [docs/short-term-preview.png](./docs/short-term-preview.png) — 短线增强段预览
+- [backend/](./backend/README.md) — 配套 `market-dashboard`（`short_term.py` / `build.py` / `fetch.py` / `auto_update.py` / `template.html`）与 `ths_supplement_sync.py` 源码副本；数据、数据库与密钥不在仓库里
+
+从 GitHub 仓库安装时：`git clone https://github.com/East-erhuan/deepseek-harness.git`，把 `plugins/dsh-owso-dashboard` 装进 DSH profile，再把 `backend/market-dashboard/` 合并回看板工程（或直接用插件 config 的 `dir` 指向已有 `market-dashboard`），`backend/quant-scripts/ths_supplement_sync.py` 放到 `E:\Quant\scripts\`。

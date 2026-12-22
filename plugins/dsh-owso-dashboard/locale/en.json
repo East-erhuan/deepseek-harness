@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "owso Dashboard",
-    "description": "The owso market dashboard inside DSH: regime-driven position cap, 0AMV float-cap activity, market breadth, limit-up ladder and risk gauges, with one-click refresh and a link to the full board.",
+    "description": "The owso market dashboard inside DSH: regime-driven position cap, 0AMV float-cap activity, market breadth, limit-up ladder and risk gauges, with one-click refresh and a link to the full board. Since 2026-12-22 it also ships a THS × local short-term suite: limit-up pool, streak promotion, strong sectors, popularity ranks and the dragon-tiger list.",
     "detail": "docs/DETAIL.md"
   }
 }

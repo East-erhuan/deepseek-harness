@@ -35,14 +35,26 @@
 | 涨停梯队 · 板块 × 连板 | 占满一整行的核心卡。顶部一行按连板天数铺开（5板/4板/3板… 各几只 + 代表个股，超过 6 只折成 `+N`）；下面按**申万一级行业**分块，块序即强度序：`强度 = 最高板×10 + 二板以上×4 + 涨停家数×3 − 平均炸板次数×2`，同分按平均首封时间早者优先。每块给出「N涨停 · 最高X板 · 二板M · 首封HH:MM」，块内个股按连板数→封板质量排序，色调分档：1板灰、2板橙、3–4板红、5板以上金。个股 chip 悬停可见细分行业（申万三级，如「计算机设」）、涨停统计（6/8＝8天6板）、炸板次数与当日成交额 |
 | 复盘 · 涨停个股分布 | 近 7 日涨停只数按申万一级聚合的前 12 名（Tushare 涨停清单口径，不含 ST 与北交所），每行附 7 天的逐日数量，颜色越金说明当天该行业涨停越多 |
 | 复盘 · 个股资金 | 当日主力净流入前 8 与净流出前 8（东财口径，亿元 + 净占比），补上板块资金看不到的个股层 |
+| THS 短线情绪指数 | 同花顺特色指数 5 条：昨日涨停表现、昨日非ST涨停表现、昨日连板、同花顺热股、龙虎榜指数——当日涨跌 + 近 5 日柱形 |
+| 涨停全览 · 同花顺涨停池 | THS 数据日全部涨停（含 ST）：连板 / 首封 / 封单 / 成交 / 换手 / 主力净额 / 涨停原因。封单与原因来自同花顺，成交、换手、主力净额由本地库同一天补齐 |
+| 连板 · 梯队与晋级 | 连板梯队（3板/2板/1板… 名称全列）、连板核心（≥2 板，带原因 + 封单）、1进2 / 连板晋级 / 昨停溢价、近 5 日晋级表 |
+| 强势概念 · 同花顺概念指数 | 按 5 日涨幅排序的概念 Top14：今日 / 5日 / 20日、涨停家数、龙头（几板）；下方另列涨停家数 Top 概念。成交额 ≥50 亿，涨停数剔 ST |
+| 强势行业 · 同花顺行业指数 | 同上，行业指数 Top10，成交额 ≥20 亿 |
+| 强势个股 · 同花顺人气榜 | 热榜 Top30（显示前 18）：名次变化 ▲▼ / 新进榜、今涨、5 日、换手、主力净额、连板数 |
+| 龙虎榜 · 当日 | 上榜数 / 主榜净买 / 机构净买 / 净买家数；净买 Top10 表（涨跌、净买、净买占比、机构净买、上榜原因），下方 机构净买 Top / 机构净卖 Top / 净卖榜 Top / 活跃席位 Top |
+
+「短线增强」是 2026-12-22 新增的一段，位置在 **涨停梯队** 之后、**个股** 分节之前。数据层是
+`market-dashboard/short_term.py`，输出 `payload.short`；完整看板（`/owso/dashboard`）与 DSH 面板同一份。
+同花顺数据与本地数据的日期可能不同（例如看板 12/21、THS 12/18）：分节条与每张卡右上角都标 as-of 日期，
+滞后时写「滞后 N 日」。口径细节见 `market-dashboard/README.md` 的「短线增强」一节。
 
 
-四个区块带自上而下：**宏观**（估值与性价比 / 风险水位 / 两融余额走势 / 国家队宽基 ETF 放量）→ **大盘**（读数条 / 核心读数 / 上证指数与 0AMV 图 / 市场广度 / 涨跌分布 / 情绪温度 / 风格四象限 / 大小盘相对强弱）→ **板块**（申万强弱 / 复盘 · 板块轮动 / 板块资金流 / 题材热榜 / 每日热点 / 情绪周期 / 涨停梯队 · 板块 × 连板）→ **个股**（复盘 · 涨停个股分布 / 个股资金）→ 口径脚注。
+四个区块带自上而下：**宏观**（估值与性价比 / 风险水位 / 两融余额走势 / 国家队宽基 ETF 放量）→ **大盘**（读数条 / 核心读数 / 上证指数与 0AMV 图 / 市场广度 / 涨跌分布 / 情绪温度 / 风格四象限 / 大小盘相对强弱）→ **板块**（申万强弱 / 复盘 · 板块轮动 / 板块资金流 / 题材热榜 / 每日热点 / 情绪周期 / 涨停梯队 · 板块 × 连板）→ **短线增强 · 同花顺 × 本地**（THS 情绪指数 / 涨停全览 / 连板晋级 / 人气榜 / 强势概念 / 强势行业 / 龙虎榜）→ **个股**（复盘 · 涨停个股分布 / 个股资金）→ 口径脚注。
 所有图形都是原生 SVG / CSS 画的（没有 ECharts，也不走 iframe），所以缩放、等宽数字都跟 DSH 一致。注意：配色固定按看板原始深色稿走（`#0a0c11` 底 + 红涨绿跌），**不跟随 DSH 的明暗主题**——这是为了和浏览器里那张完整看板一模一样。
 
 右上角两个按钮：
 
-- **刷新数据**：跑一次 `python auto_update.py --force`（补 K 线缺口 → 拉外部数据 → 重算指标 → 重写 `out/index.html` 和快照），全程 30s 上下，跑完自动重读。
+- **刷新数据**：跑一次 `python auto_update.py --force`（补 K 线缺口 → 拉外部数据含龙虎榜 → 同花顺增量 → 重算指标 → 重写 `out/index.html` 和快照），一般 1–3 分钟（THS 上游不可达时多 ~25s），跑完自动重读。19:00 前 force 也只按上一交易日处理。
 - **打开完整看板**：在新标签页打开 `/owso/dashboard`，就是那张 ECharts 单页看板。
 
 ## 数据从哪来
@@ -65,8 +77,25 @@ market-dashboard/
 | `limit_d` | 涨停清单（连板数 / 首封时间 / up_stat） | 收盘后 |
 | `kpl` | 开盘啦涨停榜（涨停原因、题材、一字/换手、封单额、首封时间，含炸板） | 收盘后 |
 | `mfdc` | 东财个股资金流（主力净额，单位万元，存全市场） | 收盘后 |
+| `lhb` / `lhb_inst` | 龙虎榜每日统计单 + 机构/营业部席位明细（Tushare top_list / top_inst） | 收盘后 |
 
 `fetch.py` 第 12 步每次滚动拉最近 12 个交易日的这五张表，所以复盘窗口最多 7 天、数据不够时会自动降级（缺哪个字段就显示 `—`）。
+
+同花顺（只读，不改库）：
+
+| 库 / 表 | 内容 |
+| --- | --- |
+| `E:\Quant\data\ths_extra.db` · `ths_limit_up_pool` | 涨停池：涨停原因 / 封单 / 首封 / 连板数（近一年） |
+| `E:\Quant\data\ths_extra.db` · `ths_hot_rank_history` | 同花顺热榜 Top30 逐日（近一年） |
+| `E:\Quant\data\ths_extra.db` · `ths_index_daily` / `ths_index_catalog` | 同花顺概念 / 行业 / 特色指数日线（848 个，2021-12 起） |
+| `E:\Quant\data\ref.db` · `ths_member` | 同花顺概念 / 行业成分，用于算「概念涨停家数 + 龙头」 |
+
+`short_term.py` 把这些和 `dashboard.db` 的 `limit_d` / `mfdc`、`local_kline.db`、`daily_basic.db` 合起来算
+`payload.short`。THS 数据日 ≠ 看板日时按 THS 日期展示并标滞后天数。
+
+日更：`auto_update.py` 在 `fetch.py` 后调用 `E:\Quant\scripts\ths_supplement_sync.py sync-daily --workers 4 --budget 100`
+（只补新交易日；上游不可达就跳过，沿用已有 THS 数据；`--no-ths` / `OWSO_SKIP_THS=1` 可关）。
+`--force` 即使看板已最新也会重跑 fetch + THS + build；但 19:00 前目标日仍是上一交易日（不把盘中快照当收盘）。
 
 ## 每日自动更新
 
@@ -109,7 +138,7 @@ Set-ScheduledTask -TaskName 'owso-dashboard-daily' -Trigger (New-ScheduledTaskTr
 
 | 方法 | 路径 | 作用 |
 | --- | --- | --- |
-| GET | `/owso/api/summary` | 压缩后的面板摘要（约 92KB，含 2024-09-24 起的 0AMV 与上证日K两条序列、15 只国家队 ETF 的 90 日放量倍数、近 7 日短线复盘（含情绪周期 / 题材热榜 / 个股资金）、当日全部涨停股按板块 × 连板的归类；只读一次，按 mtime 失效） |
+| GET | `/owso/api/summary` | 压缩后的面板摘要（约 130KB，含 2024-09-24 起的 0AMV 与上证日K两条序列、15 只国家队 ETF 的 90 日放量倍数、近 7 日短线复盘（含情绪周期 / 题材热榜 / 个股资金）、当日全部涨停股按板块 × 连板的归类；另有 `short` 约 30KB：`pool` / `ladder` / `sectors`（concepts, inds, lutop）/ `hot` / `special` / `lhb` 及 `d`、`thsD`、`lhbD`、`lag`。只读一次，按 mtime 失效） |
 | POST | `/owso/api/refresh` | 触发更新；`?force=0` 走闸门。并发调用会返回 `busy` |
 | GET | `/owso/api/health` | 目录、解释器、是否正在更新、下次自排程时间 `nextRun` |
 | GET | `/owso/dashboard` | 完整单页看板（直出 `out/index.html`） |
@@ -120,6 +149,8 @@ Set-ScheduledTask -TaskName 'owso-dashboard-daily' -Trigger (New-ScheduledTaskTr
 - `owso_refresh`：跑一次更新，返回 exit code、耗时和日志尾巴。
 
 例如「看板现在什么状态」「仓位上限多少」「0AMV 站上均线了吗」「帮我把今天的行情补上」。
+`owso_status` 的可读版也会多出一段「短线增强 · 同花顺」：涨停池家数 / 封单 / 最高板、连板晋级与昨停溢价、强势概念、
+人气榜、龙虎榜净买与机构净买。
 
 ## 渲染兜底
 
@@ -140,6 +171,16 @@ Set-ScheduledTask -TaskName 'owso-dashboard-daily' -Trigger (New-ScheduledTaskTr
 | `node scripts/preview.mjs` | 把面板渲染成 `_preview.html` 并用 CSS/HTML 序列化落盘，配合 `msedge --headless=new --screenshot` 出图核对观感；成品图在 `docs/panel-preview.png` |
 
 `ssr-check.mjs` 里的 `createElement` 用的是真 React，`preview.mjs` 里的假 `createElement` 也刻意和真 React 同语义（单个子节点不包装成数组）——两者都要保持这个性质，否则会漏掉 `...(props.children)` 这类只在真 React 下炸的写法。
+
+DSH 需要登录，脚本默认的 `OWSO_BASE` 可能取不到 `/owso/api/summary`。改 `lib/index.js` 后已把 `compact` 导出，
+可离线生成摘要再喂给两个脚本：
+
+```js
+// ESM：读 out/snapshot_<date>.json → import { compact } from '…/lib/index.js' → 写 summary.json
+// 然后：
+//   $env:OWSO_SUMMARY_FILE='…\summary.json'; node scripts/ssr-check.mjs
+//   $env:OWSO_SUMMARY_FILE='…\summary.json'; node scripts/preview.mjs
+```
 
 ## 排错
 

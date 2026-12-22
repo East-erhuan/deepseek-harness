@@ -9,7 +9,10 @@ const R = require_('react')
 const { renderToStaticMarkup } = require_('react-dom/server')
 
 const SRC = fs.readFileSync(path.join(process.cwd(), 'lib', 'client.js'), 'utf8')
-const summary = await (await fetch(`${BASE}/owso/api/summary`)).json()
+// 离线调试：OWSO_SUMMARY_FILE 指向 /owso/api/summary 的落盘 JSON，不依赖活着的 DSH
+const summary = process.env.OWSO_SUMMARY_FILE
+  ? JSON.parse(fs.readFileSync(process.env.OWSO_SUMMARY_FILE, 'utf8'))
+  : await (await fetch(`${BASE}/owso/api/summary`)).json()
 
 let loaded = null
 globalThis.window = { __ModuleLoader__: { load: (s) => { loaded = s } }, open: () => {} }

@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>owso股市复盘看板 · __DATE__</title>
+<style>
+:root{
+  --bg:#0a0c11; --panel:#12151d; --panel2:#161a24; --line:#232937;
+  --txt:#e6e9ef; --dim:#8b93a3; --dim2:#5d6577;
+  --up:#f0483e; --up2:#ff6b60; --down:#1fae7a; --down2:#37c98f;
+  --warn:#e6a23c; --info:#4a9eff; --gold:#c9a227;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);
+  font-family:"PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+  font-size:13px;-webkit-font-smoothing:antialiased}
+.num{font-family:"SF Mono","Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1680px;margin:0 auto;padding:16px 20px 60px}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:flex-end;gap:22px;padding:6px 0 14px;
+  border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+h1{font-size:19px;font-weight:600;letter-spacing:.5px}
+h1 span{color:var(--dim2);font-weight:400;font-size:12px;margin-left:10px;letter-spacing:0}
+.hdate{font-size:22px;font-weight:600;letter-spacing:1px}
+.hsub{color:var(--dim);font-size:12px;line-height:1.7}
+.badge{margin-left:auto;display:flex;align-items:center;gap:14px}
+.state{display:flex;align-items:center;gap:12px;padding:8px 18px;border-radius:6px;
+  border:1px solid;background:rgba(255,255,255,.02)}
+.state .sn{font-size:20px;font-weight:700;letter-spacing:2px}
+.state .sp{font-size:16px;font-weight:600}
+.state .sl{font-size:11px;color:var(--dim);line-height:1.5}
+
+/* ---------- read ---------- */
+.read{background:linear-gradient(90deg,rgba(74,158,255,.06),transparent);
+  border-left:2px solid var(--info);padding:10px 14px;margin-bottom:14px;
+  display:flex;flex-wrap:wrap;gap:6px 26px;font-size:12.5px;line-height:1.9}
+.read i{color:var(--dim2);font-style:normal;margin-right:6px}
+.read b{font-weight:600}
+.read .warn{color:var(--warn)} .read .up{color:var(--up)} .read .down{color:var(--down)}
+
+/* ---------- grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;position:relative}
+.card h3{font-size:11.5px;font-weight:500;color:var(--dim);letter-spacing:.6px;
+  display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.card h3 em{font-style:normal;color:var(--dim2);font-size:10.5px;font-weight:400}
+.card h3 .tag{margin-left:auto;font-size:10px;color:var(--dim2);border:1px solid var(--line);
+  border-radius:3px;padding:1px 5px}
+
+/* kpi */
+.kpi{grid-column:span 3}
+.kpi .v{font-size:23px;font-weight:600;letter-spacing:-.5px;line-height:1.25}
+.kpi .d{font-size:11.5px;margin-top:3px;color:var(--dim)}
+.kpi .s{font-size:10.5px;color:var(--dim2);margin-top:5px;line-height:1.5}
+.red{color:var(--up)} .grn{color:var(--down)} .gry{color:var(--dim)}
+
+/* charts */
+.c-main{grid-column:span 12;padding-bottom:8px}
+.c-half{grid-column:span 6}
+.c-third{grid-column:span 4}
+.chart{width:100%}
+#ch-amv{height:350px}#ch-kline{height:330px}#ch-breadth,#ch-dist{height:206px}
+#ch-mood,#ch-style{height:206px}#ch-ladder{height:132px}
+#ch-erp,#ch-pe{height:230px}#ch-nt{height:260px}
+ #ch-secchg,#ch-secflow{height:248px}
+
+/* industry grid */
+.ind{grid-column:span 12}
+.indgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.cell{border-radius:5px;padding:7px 8px;cursor:default;position:relative;
+  border:1px solid rgba(255,255,255,.05);transition:transform .12s}
+.cell:hover{transform:translateY(-2px);z-index:2;border-color:rgba(255,255,255,.25)}
+.cell .n{font-size:11.5px;font-weight:600;display:flex;justify-content:space-between}
+.cell .r{font-size:15px;font-weight:600;margin-top:3px;letter-spacing:-.3px}
+.cell .m{font-size:9.5px;opacity:.72;margin-top:2px;display:flex;justify-content:space-between}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:right;color:var(--dim2);font-weight:400;padding:5px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 6px;text-align:right;border-bottom:1px solid rgba(35,41,55,.5)}
+tr:last-child td{border-bottom:none}
+tr.hl td{background:rgba(74,158,255,.07)}
+
+/* risk bars */
+.rb{margin:9px 0}
+.rb .t{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin-bottom:4px}
+.rb .t b{color:var(--txt);font-weight:600}
+.bar{height:5px;background:#1c2130;border-radius:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+
+/* ladder */
+.lad{display:flex;flex-direction:column;gap:4px}
+.lad .row{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.lad .k{width:34px;color:var(--gold);font-weight:600;text-align:right}
+.lad .b{height:16px;background:linear-gradient(90deg,rgba(240,72,62,.85),rgba(240,72,62,.25));
+  border-radius:3px;min-width:2px}
+.lad .nm{color:var(--dim);font-size:10.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);
+  color:var(--dim2);font-size:11px;line-height:1.9}
+.note{margin-top:10px;font-size:11px;line-height:1.65;color:var(--dim2);border-left:2px solid #e8a33d;padding:2px 0 2px 9px}.foot b{color:var(--dim)}
+.legend{display:flex;gap:14px;font-size:10.5px;color:var(--dim2);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+/* ---------- 短线增强 · 同花顺 × 本地 ---------- */
+.mt12{margin-top:12px}
+.stband{display:flex;align-items:baseline;gap:10px;margin:20px 0 2px;padding:4px 0 7px;border-bottom:1px solid var(--line)}
+.stband .bar{width:3px;height:13px;background:var(--gold);border-radius:2px;align-self:center}
+.stband b{font-size:12px;letter-spacing:.08em}
+.stband em{font-style:normal;color:var(--dim2);font-size:11px}
+.stband .asof{margin-left:auto;font-size:10.5px;color:var(--dim2)}
+.stband .asof i{color:var(--warn);font-style:normal}
+.stkpis{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;margin-bottom:8px}
+.stkpi{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.stkpi .l{font-size:10px;color:var(--dim2)}
+.stkpi .v{font-size:15px;font-weight:600}
+.stkpi .s{font-size:10px;color:var(--dim2)}
+.stscroll{overflow:auto;max-height:560px}
+table.sttbl{width:100%;border-collapse:collapse;font-size:11px}
+.sttbl th{text-align:right;color:var(--dim2);font-weight:400;padding:3px 5px;border-bottom:1px solid var(--line);font-size:10px;white-space:nowrap}
+.sttbl td{padding:3px 5px;text-align:right;border-bottom:1px solid rgba(35,41,55,.5);font-size:10.8px;white-space:nowrap}
+.sttbl .l{text-align:left}
+.sttbl .rs{max-width:460px;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+.sttbl tbody tr:hover{background:rgba(74,158,255,.06)}
+.stb{display:inline-block;min-width:28px;text-align:center;font-size:10px;line-height:15px;padding:0 4px;border-radius:4px;border:1px solid;font-weight:600}
+.sb1{color:#9aa4b4;border-color:rgba(154,164,180,.3);background:rgba(154,164,180,.08)}
+.sb2{color:#f0a35e;border-color:rgba(240,163,94,.35);background:rgba(240,163,94,.1)}
+.sb3,.sb4{color:#ff7b6b;border-color:rgba(255,123,107,.4);background:rgba(255,123,107,.12)}
+.sb5,.sb6,.sb7,.sb8,.sb9{color:#ffd166;border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.13)}
+.stflag{font-style:normal;margin-left:4px;font-size:9px;color:var(--warn);border:1px solid rgba(230,162,60,.4);border-radius:3px;padding:0 3px}
+.stsub{font-size:10.5px;color:var(--dim);margin:9px 0 4px;letter-spacing:.3px}
+.stlad{display:flex;flex-direction:column}
+.stlv{border-top:1px solid rgba(35,41,55,.65);padding:5px 0 4px}
+.stlv:first-child{border-top:0}
+.stlvh{display:flex;align-items:center;gap:8px;font-size:11px}
+.stlvh em{font-style:normal;color:var(--dim2);font-size:10px;margin-left:auto}
+.stnmline{font-size:10.5px;color:var(--dim);line-height:1.7;margin-top:2px}
+.stlblist{display:flex;flex-direction:column;gap:4px}
+.stlbr{display:grid;grid-template-columns:34px 62px 1fr 52px;gap:6px;align-items:center;font-size:10.8px}
+.stlbr .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.stlbr .rs{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim2);font-size:10px}
+.stlbr .num{text-align:right;color:var(--dim)}
+.sthist{margin-top:8px;border-top:1px solid rgba(35,41,55,.65);padding-top:5px}
+.stspec{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stsp{border:1px solid rgba(35,41,55,.7);border-radius:6px;padding:7px 9px;background:rgba(255,255,255,.015);min-width:0}
+.stsp .spn{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stsp .spv{font-size:17px;font-weight:600;letter-spacing:-.3px;margin-top:2px}
+.stsp .spr{font-size:10px;color:var(--dim2);margin-top:1px}
+.stsp .spb{display:flex;align-items:flex-end;gap:2px;height:16px;margin-top:5px}
+.stsp .spb i{flex:1;border-radius:1px 1px 0 0;min-height:2px}
+.stlu{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.stlu .stlul{font-size:10px;color:var(--dim2);margin-right:2px}
+.stluc{display:inline-flex;align-items:baseline;gap:4px;font-size:10.5px;padding:1px 6px;border:1px solid rgba(201,162,39,.3);border-radius:4px;color:#c8b36a;background:rgba(201,162,39,.07)}
+.stluc b{color:#ffd166;font-weight:600}
+.stldb{font-style:normal;font-size:9px;color:var(--gold);margin-left:4px;border:1px solid rgba(201,162,39,.35);border-radius:3px;padding:0 3px}
+.stnew{font-style:normal;font-size:9px;color:var(--info);margin-left:3px;border:1px solid rgba(74,158,255,.35);border-radius:3px;padding:0 2px}
+.stu{font-style:normal;font-size:9px;color:var(--up);margin-left:3px}
+.std{font-style:normal;font-size:9px;color:var(--down);margin-left:3px}
+.stlhbcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
+.stlbrow{display:flex;justify-content:space-between;gap:8px;font-size:10.8px;padding:2px 0;min-width:0}
+.stlbrow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+.stlbrow span:last-child{flex:0 0 auto}
+@media(max-width:1100px){.stspec{grid-template-columns:repeat(2,minmax(0,1fr))}.stlhbcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1500px){.indgrid{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:1100px){.kpi{grid-column:span 4}.c-half,.c-third{grid-column:span 12}.indgrid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>owso股市复盘看板<span>0AMV 活筹 × 广度 × 结构</span></h1>
+    <div class="hsub">数据截至 <span class="num" id="hd-date"></span>（<span id="hd-wd"></span>）· 生成于 <span class="num" id="hd-gen"></span></div>
+  </div>
+  <div class="hdate num" id="hd-big"></div>
+  <div class="badge">
+    <div class="state" id="state-box">
+      <div><div class="sn" id="st-name"></div><div class="sl" id="st-pos"></div></div>
+      <div><div class="sp num" id="st-score"></div><div class="sl">综合仓位</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="read" id="read"></div>
+
+<div class="grid" id="kpis"></div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card c-main">
+    <h3>上证指数 <em>日 K · 成交额 · <span id="kline-span">与活跃市值同区间</span></em>
+      <span class="tag" id="kline-tag"></span></h3>
+    <div class="chart" id="ch-kline"></div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card c-main">
+    <h3>0AMV 活跃市值 <em>指南针活筹口径 · 万亿元</em>
+      <span class="tag" id="amv-tag"></span></h3>
+    <div class="chart" id="ch-amv"></div>
+    <div class="legend">
+      <span><i style="background:#f0483e"></i>0AMV 在 MA13 上方（资金进场）</span>
+      <span><i style="background:#2b6cb0"></i>0AMV 在 MA13 下方（资金离场）</span>
+      <span><i style="background:#e6a23c"></i>MA13</span>
+      <span><i style="background:#8b93a3"></i>全A等权指数（右轴）</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card c-half">
+    <h3>市场广度 <em>站上 MA20 的个股占比</em><span class="tag">35% / 55% 分界</span></h3>
+    <div class="chart" id="ch-breadth"></div>
+  </div>
+  <div class="card c-half">
+    <h3>今日涨跌分布 <em>个股涨跌幅直方图</em><span class="tag" id="dist-tag"></span></h3>
+    <div class="chart" id="ch-dist"></div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card c-third">
+    <h3>涨停梯队 <em>连板结构</em></h3>
+    <div class="chart" id="ch-ladder" style="height:130px"></div>
+    <div class="lad" id="lad-list" style="margin-top:4px"></div>
+  </div>
+  <div class="card c-third">
+    <h3>情绪温度 <em>涨跌停 / 炸板</em></h3>
+    <div class="chart" id="ch-mood"></div>
+  </div>
+  <div class="card c-third">
+    <h3>风格四象限 <em>横 20 日 · 纵 60 日涨跌幅（原点是相对强弱分界）</em></h3>
+    <div class="chart" id="ch-style"></div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card c-half">
+    <h3>股债性价比 <em>沪深300 盈利收益率 vs 10 年期国债</em><span class="tag" id="erp-tag"></span></h3>
+    <div class="chart" id="ch-erp"></div>
+  </div>
+  <div class="card c-half">
+    <h3>沪深300 估值分位 <em>PE-TTM · 2005 年至今</em><span class="tag" id="pe-tag"></span></h3>
+    <div class="chart" id="ch-pe"></div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card ind">
+    <h3>国家队宽基 ETF 规模与净申赎 <em>15 只合计 · 份额 × 收盘价（含科创板 4 只；份额 T+1，当日未公布则净申赎留空）</em>
+      <span class="tag" id="ntaum-tag"></span></h3>
+    <div class="chart" id="ch-ntaum" style="height:200px"></div>
+    <div class="note" id="ntaum-note"></div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card ind">
+    <h3>两融余额走势 <em>上：近 500 个交易日 · 日K蜡烛（昨值→今值）· 虚线为 20 日均值　｜　下：融资买入额占成交额比（流量）</em>
+      <span class="tag" id="mg-tag"></span></h3>
+    <div class="chart" id="ch-margin" style="height:230px"></div>
+    <div class="chart" id="ch-margin-ratio" style="height:150px;margin-top:2px"></div>
+    <div class="note" id="mg-note"></div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card ind">
+    <h3>国家队宽基 ETF 成交额 <em>近 400 个交易日 · 亿元 · 放量多为托底动作</em>
+      <span class="tag" id="nt-tag"></span></h3>
+    <div class="chart" id="ch-nt" style="height:260px"></div>
+    <div class="note" id="nt-note"></div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card ind">
+    <h3>申万一级行业热力 <em>今日涨跌着色 · 20 日涨幅 · 成交额占比</em>
+      <span class="tag">31 个行业</span></h3>
+    <div class="indgrid" id="indgrid"></div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card c-half">
+    <h3>板块 20 日强弱 <em>申万一级 · 取两端 8 个</em><span class="tag" id="sec-chg-tag"></span></h3>
+    <div class="chart" id="ch-secchg"></div>
+  </div>
+  <div class="card c-half">
+    <h3>板块 20 日资金 <em>东财主力净流入累计 · 亿元</em><span class="tag" id="sec-flow-tag"></span></h3>
+    <div class="chart" id="ch-secflow"></div>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card c-half" style="height:auto">
+    <h3>风险水位 <em>估值 / 杠杆 / 波动</em></h3>
+    <div id="risk"></div>
+  </div>
+  <div class="card c-half" style="height:auto">
+    <h3>大小盘相对强弱 <em>上证50 ÷ 中证1000 · 近 250 个交易日</em><span class="tag" id="size-tag"></span></h3>
+    <div class="chart" id="ch-size" style="height:190px"></div>
+    <div class="note" id="size-note"></div>
+  </div>
+</div>
+
+<div id="short-root">
+  <div class="stband"><span class="bar"></span><b>短线增强 · 同花顺 × 本地</b><em>涨停池 · 连板晋级 · 强势板块 · 人气榜 · 龙虎榜</em><span class="asof" id="short-asof"></span></div>
+  <div class="grid mt12" id="short-special"></div>
+  <div class="grid mt12" id="short-pool"></div>
+  <div class="grid mt12">
+    <div class="card c-half" id="short-ladder"></div>
+    <div class="card c-half" id="short-hot"></div>
+  </div>
+  <div class="grid mt12">
+    <div class="card c-half" id="short-concepts"></div>
+    <div class="card c-half" id="short-inds"></div>
+  </div>
+  <div class="grid mt12" id="short-lhb"></div>
+</div>
+
+<div class="foot" id="foot"></div>
+</div>
+
+<script>__ECHARTS__</script>
+<script>
+const D = __PAYLOAD__;
+const C = {up:'#f0483e',up2:'#ff6b60',down:'#1fae7a',down2:'#37c98f',
+  dim:'#8b93a3',dim2:'#5d6577',line:'#232937',txt:'#e6e9ef',warn:'#e6a23c',
+  info:'#4a9eff',gold:'#c9a227'};
+const nf=(v,d=2)=>v==null?'—':Number(v).toFixed(d);
+const sgn=(v,d=2,unit='')=>v==null?'—':(v>0?'+':'')+Number(v).toFixed(d)+unit;
+const cls=v=>v>0?'red':(v<0?'grn':'gry');
+const yi=v=>v==null?'—':(Math.abs(v)>=10000?(v/10000).toFixed(2)+'万亿':v.toFixed(0)+'亿');
+const pct=v=>v==null?'—':(v*100).toFixed(1)+'%';
+
+document.getElementById('hd-date').textContent=D.date;
+document.getElementById('hd-big').textContent=D.date.slice(4,6)+'/'+D.date.slice(6,8);
+document.getElementById('hd-wd').textContent=D.weekday;
+document.getElementById('hd-gen').textContent=D.gen;
+
+/* ---------- 状态 ---------- */
+(function(){
+  const s=D.state, box=document.getElementById('state-box');
+  box.style.borderColor=s.color; box.style.color=s.color;
+  box.style.background=s.color+'14';
+  document.getElementById('st-name').textContent=s.name;
+  document.getElementById('st-pos').textContent=s.pos;
+  document.getElementById('st-score').textContent=s.score;
+})();
+
+/* ---------- 结论 ---------- */
+(function(){
+  const el=document.getElementById('read');
+  el.innerHTML=D.read.map(r=>`<span><i>·</i>${r}</span>`).join('');
+})();
+
+/* ---------- KPI ---------- */
+(function(){
+  const el=document.getElementById('kpis');
+  el.innerHTML=D.kpi.map(k=>`
+    <div class="card kpi">
+      <h3>${k.t}<em>${k.sub||''}</em></h3>
+      <div class="v num ${k.cls||''}">${k.v}</div>
+      <div class="d ${k.dcls||''}">${k.d||''}</div>
+      <div class="s">${k.s||''}</div>
+    </div>`).join('');
+})();
+
+const ax=(o={})=>Object.assign({axisLine:{lineStyle:{color:C.line}},
+  axisTick:{show:false},axisLabel:{color:C.dim2,fontSize:10},
+  splitLine:{lineStyle:{color:'rgba(35,41,55,.55)'}}},o);
+
+/* ---------- 0AMV 主图 ---------- */
+(function(){
+  const a=D.amv, ch=echarts.init(document.getElementById('ch-amv'));
+  // 按 0AMV 与 MA13 的相对位置切分为红/蓝两段（转折处各多留 1 点，避免断线）
+  const up=a.v.map((v,i)=>a.above[i]?v:(i>0&&a.above[i-1]?v:null));
+  const dn=a.v.map((v,i)=>a.above[i]?(i+1<a.v.length&&!a.above[i+1]?v:null):v);
+  ch.setOption({
+    grid:{left:56,right:58,top:18,bottom:30},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11},
+      formatter:p=>{
+        let s='<b>'+p[0].axisValue+'</b>';
+        p.forEach(x=>{
+          if(x.value==null) return;
+          if(x.seriesName.indexOf('0AMV')===0) s+=`<br/>活筹市值 <b>${(x.value/10000).toFixed(2)}万亿</b>`;
+          if(x.seriesName==='MA13') s+=`<br/>MA13 ${(x.value/10000).toFixed(2)}万亿`;
+          if(x.seriesName==='全A等权') s+=`<br/>等权指数 ${Number(x.value).toFixed(1)}`;
+        });
+        return s;}},
+    xAxis:ax({type:'category',data:a.d,boundaryGap:false,
+      axisLabel:{color:C.dim2,fontSize:10,interval:Math.max(1,Math.floor(a.d.length/11)),
+        formatter:v=>v.slice(4,6)+'/'+v.slice(6)}}),
+    yAxis:[
+      ax({type:'value',scale:true,name:'活筹市值',nameTextStyle:{color:C.dim2,fontSize:10},
+        axisLabel:{color:C.dim2,fontSize:10,formatter:v=>(v/10000).toFixed(0)+'万亿'}}),
+      ax({type:'value',scale:true,splitLine:{show:false},
+        axisLabel:{color:C.dim2,fontSize:10},name:'等权',nameTextStyle:{color:C.dim2,fontSize:10}})
+    ],
+    series:[
+      {name:'0AMV上',type:'line',data:up,symbol:'none',connectNulls:false,
+        lineStyle:{width:1.8,color:C.up},
+        areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[
+          {offset:0,color:'rgba(240,72,62,.18)'},{offset:1,color:'rgba(240,72,62,.01)'}])}},
+      {name:'0AMV下',type:'line',data:dn,symbol:'none',connectNulls:false,
+        lineStyle:{width:1.8,color:'#2b6cb0'}},
+      {name:'MA13',type:'line',data:a.ma13,symbol:'none',
+        lineStyle:{width:1,color:C.warn,type:'dashed'}},
+      {name:'全A等权',type:'line',data:a.eq,yAxisIndex:1,symbol:'none',
+        lineStyle:{width:1,color:'rgba(139,147,163,.42)'}}
+    ]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+  // 同步右轴刻度到 0AMV
+  const tag=document.getElementById('amv-tag');
+  tag.textContent=D.amv.tag; tag.style.color=a.lastAbove?C.up:'#2b6cb0';
+})();
+
+/* ---------- 广度 ---------- */
+(function(){
+  const b=D.breadth, ch=echarts.init(document.getElementById('ch-breadth'));
+  ch.setOption({
+    grid:{left:44,right:16,top:14,bottom:24},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11},
+      formatter:p=>`<b>${p[0].axisValue}</b><br/>站上MA20 <b>${(p[0].value*100).toFixed(1)}%</b>`},
+    xAxis:ax({type:'category',data:b.d,boundaryGap:false,
+      axisLabel:{color:C.dim2,fontSize:10,formatter:v=>v.slice(4,6)+'/'+v.slice(6)}}),
+    yAxis:ax({type:'value',min:0,max:1,
+      axisLabel:{color:C.dim2,fontSize:10,formatter:v=>(v*100).toFixed(0)+'%'}}),
+    series:[{type:'line',data:b.v,symbol:'none',lineStyle:{width:1.6,color:C.info},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[
+        {offset:0,color:'rgba(74,158,255,.28)'},{offset:1,color:'rgba(74,158,255,0)'}])},
+      markLine:{silent:true,symbol:'none',
+        data:[{yAxis:.55,lineStyle:{color:'rgba(240,72,62,.45)',type:'dashed',width:1},
+               label:{formatter:'55%',show:false}},
+              {yAxis:.35,lineStyle:{color:'rgba(31,174,122,.45)',type:'dashed',width:1},
+               label:{formatter:'35%',show:false}}]}}]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+})();
+
+/* ---------- 涨跌分布 ---------- */
+(function(){
+  const d=D.dist, ch=echarts.init(document.getElementById('ch-dist'));
+  ch.setOption({
+    grid:{left:44,right:16,top:14,bottom:30},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11},
+      formatter:p=>`${p[0].name}<br/><b>${p[0].value}</b> 只`},
+    xAxis:ax({type:'category',data:d.labels,
+      axisLabel:{color:C.dim2,fontSize:9.5,interval:0,rotate:0}}),
+    yAxis:ax({type:'value',name:'只',nameTextStyle:{color:C.dim2,fontSize:9}}),
+    series:[{type:'bar',data:d.vals.map((v,i)=>({value:v,
+      itemStyle:{color:d.colors[i],borderRadius:[2,2,0,0]}})),barWidth:'68%',
+      label:{show:false}}]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+})();
+
+/* ---------- 涨停梯队 ---------- */
+(function(){
+  const L=D.limit;
+  const ch=echarts.init(document.getElementById('ch-ladder'));
+  const lad=L.ladder.slice();
+  ch.setOption({
+    grid:{left:34,right:34,top:6,bottom:14},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11}},
+    xAxis:ax({type:'value',axisLabel:{show:false},splitLine:{show:false}}),
+    yAxis:ax({type:'category',data:lad.map(x=>x.s+'板'),
+      axisLabel:{color:C.gold,fontSize:10}}),
+    series:[{type:'bar',data:lad.map(x=>x.n),barWidth:'56%',
+      itemStyle:{borderRadius:[0,3,3,0],color:new echarts.graphic.LinearGradient(1,0,0,0,[
+        {offset:0,color:'rgba(240,72,62,.9)'},{offset:1,color:'rgba(240,72,62,.3)'}])},
+      label:{show:true,position:'right',color:C.dim,fontSize:10}}]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+  document.getElementById('lad-list').innerHTML=L.ladder.slice(0,3).map(x=>`
+    <div class="row"><span class="k">${x.s}板</span>
+      <span class="nm">${x.names.join(' · ')}</span>
+      <span class="num" style="color:var(--up)">${x.n}</span></div>`).join('');
+})();
+
+/* ---------- 情绪温度 ---------- */
+(function(){
+  const L=D.limit, ch=echarts.init(document.getElementById('ch-mood'));
+  const brokenRate=L.touched?L.broken/L.touched:0;
+  const col=brokenRate>0.45?C.up:(brokenRate>0.25?C.warn:C.down);
+  ch.setOption({
+    series:[{
+      type:'gauge',startAngle:210,endAngle:-30,min:0,max:1,radius:'92%',center:['50%','62%'],
+      progress:{show:true,width:9,itemStyle:{color:col}},
+      axisLine:{lineStyle:{width:9,color:[[0.25,'rgba(31,174,122,.30)'],
+        [0.45,'rgba(230,162,60,.30)'],[1,'rgba(240,72,62,.30)']]}},
+      pointer:{show:false},axisTick:{show:false},splitLine:{show:false},axisLabel:{show:false},
+      detail:{valueAnimation:true,fontSize:20,offsetCenter:[0,'-2%'],
+        formatter:v=>(v*100).toFixed(0)+'%',color:col},
+      title:{offsetCenter:[0,'32%'],fontSize:10,color:C.dim2},
+      data:[{value:brokenRate,name:'炸板率'}]
+    }]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+})();
+
+/* ---------- 风格四象限 ---------- */
+(function(){
+  const S=D.style, ch=echarts.init(document.getElementById('ch-style'));
+  ch.setOption({
+    grid:{left:44,right:24,top:18,bottom:30},
+    tooltip:{backgroundColor:'#171b26',borderColor:C.line,textStyle:{color:C.txt,fontSize:11},
+      formatter:p=>`<b>${p.data[2]}</b><br/>20 日 ${sgn(p.data[0],1,'%')} · 60 日 ${sgn(p.data[1],1,'%')}`},
+    xAxis:ax({type:'value',
+      axisLabel:{color:C.dim2,fontSize:9,formatter:v=>v+'%'},splitLine:{show:false},
+      scale:true}),
+    yAxis:ax({type:'value',
+      axisLabel:{color:C.dim2,fontSize:9,formatter:v=>v+'%'},splitLine:{show:false},
+      scale:true}),
+    series:[{
+      type:'scatter',symbolSize:16,
+      data:S.quad.map(q=>[q.x,q.y,q.name,q.r20]),
+      itemStyle:{color:p=>p.data[3]>0?C.up:C.down,opacity:.85},
+      label:{show:true,position:'right',formatter:p=>p.data[2],color:C.dim,fontSize:9.5},
+      markLine:{silent:true,symbol:'none',
+        data:[{xAxis:0,lineStyle:{color:C.line,width:1}},
+              {yAxis:0,lineStyle:{color:C.line,width:1}}]}
+    }]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+})();
+
+/* ---------- 行业热力 ---------- */
+(function(){
+  const el=document.getElementById('indgrid');
+  const max=Math.max(...D.industry.map(x=>Math.abs(x.r1)),0.6);
+  const col=v=>{
+    const t=Math.min(Math.abs(v)/max,1);
+    return v>=0?`rgba(240,72,62,${0.10+t*0.72})`:`rgba(31,174,122,${0.10+t*0.72})`;
+  };
+  el.innerHTML=D.industry.map(x=>`
+    <div class="cell" style="background:${col(x.r1)}" title="${x.name}｜今日 ${sgn(x.r1)}%｜20日 ${sgn(x.r20)}%｜成交占比 ${(x.share*100).toFixed(1)}%｜涨停 ${x.lu}">
+      <div class="n"><span>${x.name}</span><span class="num" style="font-size:9.5px;opacity:.7">${x.lu?x.lu+'板':''}</span></div>
+      <div class="r num">${sgn(x.r1,1)}%</div>
+      <div class="m"><span>20日 ${sgn(x.r20,1)}%</span><span>${(x.share*100).toFixed(1)}%</span></div>
+    </div>`).join('');
+})();
+
+
+/* ---------- 板块 20 日强弱 / 资金 ---------- */
+(function(){
+  const S = D.sector || {chg:[], flow:[]};
+  const pick = (arr, asc) => {
+    const a = arr.slice().sort((x,y)=>asc? x.v-y.v : y.v-x.v);
+    const head = a.slice(0,8), tail = a.slice(-8);
+    const out = head.concat(tail);
+    out.sort((x,y)=>asc? x.v-y.v : y.v-x.v);
+    return out;
+  };
+  const draw = (id, data, unit, asc, dec, emptyTip) => {
+    let rows = pick(data, asc);
+    if (!rows.length) {                     // 没数据时说清楚，别留一块空白让人以为图表坏了
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = '<div style="height:100%;display:flex;align-items:center;'
+        + 'justify-content:center;color:#6b7385;font-size:11.5px;text-align:center;padding:0 16px">'
+        + (emptyTip || '暂无数据') + '</div>';
+      return;
+    }
+    rows = rows.slice().reverse();          // 类目轴从下往上画，反转后最强在顶
+    const ch = echarts.init(document.getElementById(id));
+    ch.setOption({
+      grid:{left:126,right:18,top:8,bottom:26},
+      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},
+        backgroundColor:'#171b26',borderColor:C.line,textStyle:{color:C.txt,fontSize:11},
+        formatter:p=>`${p[0].name}　<b>${sgn(p[0].value,1)}${unit}</b>`},
+      xAxis:ax({type:'value',
+        min:v=>Math.min(0,v.min), max:v=>Math.max(0,v.max),
+        axisLabel:{color:C.dim2,fontSize:9.5,formatter:v=>v.toFixed(0)+unit},
+        splitLine:{lineStyle:{color:'rgba(255,255,255,.035)'}}}),
+      yAxis:ax({type:'category',
+        data:rows.map(r=>r.n+'  '+(r.v>=0?'+':'')+r.v.toFixed(dec)+unit),
+        axisLabel:{color:C.dim,fontSize:9.5,interval:0,margin:8},
+        axisLine:{show:false},axisTick:{show:false}}),
+      series:[{type:'bar',barWidth:'54%',label:{show:false},
+        data:rows.map(r=>({value:r.v,
+          itemStyle:{color:r.v>=0?'rgba(240,72,62,.85)':'rgba(31,174,122,.85)'}}))}]
+    });
+    window.addEventListener('resize',()=>ch.resize());
+  };
+  draw('ch-secchg', S.chg||[], '%', false, 1);
+  draw('ch-secflow', S.flow||[], ' 亿', false, 0, S.note || '行业资金流暂无数据');
+  const t1=document.getElementById('sec-chg-tag');
+  if(t1) t1.textContent = '最强 8 / 最弱 8 · 共 31 个行业';
+  const t2=document.getElementById('sec-flow-tag');
+  if(t2) t2.textContent = S.n20 ? ('近 '+S.n20+' 日累计') : (S.note||'数据暂缺');
+})();
+
+/* ---------- 大小盘相对强弱 ---------- */
+(function(){
+  const S = D.size;
+  if(!S || !S.ok) return;
+  const ch = echarts.init(document.getElementById('ch-size'));
+  ch.setOption({
+    grid:{left:52,right:14,top:12,bottom:22},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11}},
+    xAxis:ax({type:'category',data:S.d,boundaryGap:false,
+      axisLabel:{color:C.dim2,fontSize:9.5,interval:Math.max(1,Math.floor(S.d.length/6)),
+        formatter:v=>v.slice(2,4)+'/'+v.slice(4,6)}}),
+    yAxis:ax({type:'value',scale:true,
+      axisLabel:{color:C.dim2,fontSize:9.5,formatter:v=>v.toFixed(2)}}),
+    series:[{name:'上证50 ÷ 中证1000',type:'line',data:S.v,symbol:'none',
+      lineStyle:{width:1.7,color:C.gold},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[
+        {offset:0,color:'rgba(201,162,39,.22)'},{offset:1,color:'rgba(201,162,39,.01)'}])}}]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+  document.getElementById('size-tag').textContent =
+    `20日 ${sgn(S.d20)}pp · 60日 ${sgn(S.d60)}pp`;
+  document.getElementById('size-note').textContent =
+    `解读：比值上行 = 大盘跑赢小盘。近 20 日 上证50 ${sgn(S.big20,1)}% vs 中证1000 ${sgn(S.small20,1)}%，`
+    + `近 60 日 ${sgn(S.big60,1)}% vs ${sgn(S.small60,1)}%。资金抱权重、弃小票时这条线会快速抬升。`;
+})();
+
+/* ---------- 风险 ---------- */
+(function(){
+  const R=D.risk, el=document.getElementById('risk');
+  el.innerHTML=R.items.map(r=>`
+    <div class="rb">
+      <div class="t"><span>${r.t}</span><b class="num">${r.v}</b></div>
+      <div class="bar"><i style="width:${Math.min(r.p*100,100).toFixed(1)}%;background:${r.color}"></i></div>
+      <div class="t" style="margin:3px 0 0"><span style="font-size:10.5px">${r.s}</span><span style="font-size:10.5px">${r.q}</span></div>
+    </div>`).join('');
+})();
+
+/* ---------- 股债性价比 ---------- */
+(function(){
+  const E=D.erp, ch=echarts.init(document.getElementById('ch-erp'));
+  ch.setOption({
+    grid:{left:46,right:46,top:18,bottom:26},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11},
+      valueFormatter:v=>v==null?'—':Number(v).toFixed(2)+'%'},
+    legend:{show:true,right:6,top:0,textStyle:{color:C.dim2,fontSize:10},itemWidth:12,itemHeight:6},
+    xAxis:ax({type:'category',data:E.d,boundaryGap:false,
+      axisLabel:{color:C.dim2,fontSize:10,interval:Math.max(1,Math.floor(E.d.length/8)),
+        formatter:v=>v.slice(2,4)+'/'+v.slice(4,6)}}),
+    yAxis:ax({type:'value',scale:true,
+      axisLabel:{color:C.dim2,fontSize:10,formatter:v=>v.toFixed(1)+'%'}}),
+    series:[
+      {name:'盈利收益率',type:'line',data:E.eqy,symbol:'none',lineStyle:{width:1.6,color:C.up}},
+      {name:'10年国债',type:'line',data:E.y10,symbol:'none',lineStyle:{width:1.4,color:C.info}},
+      {name:'ERP 股债利差',type:'line',data:E.spread,symbol:'none',
+        lineStyle:{width:1.2,color:C.warn,type:'dashed'},
+        areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[
+          {offset:0,color:'rgba(230,162,60,.16)'},{offset:1,color:'rgba(230,162,60,.02)'}])}}
+    ]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+  document.getElementById('erp-tag').textContent=E.tag;
+})();
+
+/* ---------- 沪深300 估值分位 ---------- */
+(function(){
+  const E=D.hspe, ch=echarts.init(document.getElementById('ch-pe'));
+  ch.setOption({
+    grid:{left:44,right:16,top:18,bottom:26},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11},
+      formatter:p=>`<b>${p[0].axisValue}</b><br/>PE-TTM <b>${Number(p[0].value).toFixed(2)}</b> 倍`},
+    xAxis:ax({type:'category',data:E.d,boundaryGap:false,
+      axisLabel:{color:C.dim2,fontSize:10,interval:Math.max(1,Math.floor(E.d.length/10)),
+        formatter:v=>v.slice(0,4)}}),
+    yAxis:ax({type:'value',scale:true,
+      axisLabel:{color:C.dim2,fontSize:10,formatter:v=>v.toFixed(0)}}),
+    series:[{type:'line',data:E.v,symbol:'none',lineStyle:{width:1.3,color:C.gold},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[
+        {offset:0,color:'rgba(201,162,39,.22)'},{offset:1,color:'rgba(201,162,39,.02)'}])},
+      markLine:{silent:true,symbol:'none',
+        data:[
+          {yAxis:E.p90,lineStyle:{color:'rgba(240,72,62,.5)',type:'dashed',width:1},
+           label:{show:true,position:'insideStartTop',formatter:'90% '+E.p90,
+             color:'rgba(240,72,62,.85)',fontSize:9.5}},
+          {yAxis:E.p50,lineStyle:{color:'rgba(139,147,163,.55)',type:'dashed',width:1},
+           label:{show:false}},
+          {yAxis:E.p10,lineStyle:{color:'rgba(31,174,122,.5)',type:'dashed',width:1},
+           label:{show:true,position:'insideEndBottom',formatter:'10% '+E.p10,
+             color:'rgba(31,174,122,.85)',fontSize:9.5}}
+        ]},
+      markPoint:{symbol:'circle',symbolSize:6,
+        data:[{coord:[E.d.length-1,E.cur],itemStyle:{color:C.up}}],
+        label:{show:false}}}]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+  document.getElementById('pe-tag').textContent=E.tag;
+})();
+
+/* ---------- 国家队 ETF 规模与净申赎 ---------- */
+(function(){
+  const E=D.ntaum, ch=echarts.init(document.getElementById('ch-ntaum'));
+  ch.setOption({
+    grid:{left:56,right:56,top:18,bottom:24},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11},
+      formatter:p=>{
+        const a=p.find(x=>x.seriesName==='规模'), f=p.find(x=>x.seriesName==='净申赎');
+        return `<b>${p[0].axisValue}</b><br/>规模 <b>${a&&a.value!=null?a.value.toFixed(0):'—'}</b> 亿`
+          +(f&&f.value!=null?`<br/>净申赎 <b>${f.value>0?'+':''}${f.value.toFixed(1)}</b> 亿`:'');
+      }},
+    legend:{show:true,right:6,top:0,textStyle:{color:C.dim2,fontSize:10},itemWidth:12,itemHeight:6},
+    xAxis:ax({type:'category',data:E.d,
+      axisLabel:{color:C.dim2,fontSize:10,interval:Math.max(1,Math.floor(E.d.length/8)),
+        formatter:v=>v.slice(2,4)+'/'+v.slice(4,6)}}),
+    yAxis:[
+      ax({type:'value',scale:true,name:'规模/亿',nameTextStyle:{color:C.dim2,fontSize:9},
+        axisLabel:{color:C.dim2,fontSize:10,formatter:v=>Math.round(v)}}),
+      ax({type:'value',splitLine:{show:false},
+        axisLabel:{color:C.dim2,fontSize:10,formatter:v=>v.toFixed(0)}})
+    ],
+    series:[
+      {name:'规模',type:'line',data:E.aum,symbol:'none',lineStyle:{width:1.8,color:C.gold},
+        areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[
+          {offset:0,color:'rgba(201,162,39,.20)'},{offset:1,color:'rgba(201,162,39,.01)'}])}},
+      {name:'净申赎',type:'bar',yAxisIndex:1,data:E.flow.map(v=>({value:v,
+        itemStyle:{color:v==null?'rgba(93,101,119,.35)':(v>=0?'rgba(240,72,62,.75)':'rgba(31,174,122,.75)')}})),barWidth:'62%'}
+    ]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+  document.getElementById('ntaum-tag').textContent=E.tag;
+  document.getElementById('ntaum-note').textContent=
+    '解读：规模 20 日变化 '+(E.chg20==null?'—':(E.chg20>0?'+':'')+E.chg20+'%')+'，'+E.judge+'。'
+    +'　净申赎 = 当日份额变动 × 收盘价，正（红柱）= 资金申购进场，负（绿柱）= 赎回离场；'
+    +'份额只增不减的拆分会让整条线跳升，本图右轴柱可直接看出来是申购还是赎回。';
+})();
+
+/* ---------- 上证指数日 K ---------- */
+(function(){
+  const K=D.kline; if(!K||!K.d||!K.d.length) return;
+  const ch=echarts.init(document.getElementById('ch-kline'));
+  const red='#f0483e', grn='#1fae7a';
+  const n=K.d.length;
+  const lab=v=>v.slice(2,4)+'/'+v.slice(4,6);
+  ch.setOption({
+    animation:false,
+    axisPointer:{link:[{xAxisIndex:'all'}],label:{backgroundColor:'#222836'}},
+    tooltip:{trigger:'axis',axisPointer:{type:'cross'},
+      backgroundColor:'#171b26',borderColor:C.line,textStyle:{color:C.txt,fontSize:11},
+      formatter:ps=>{
+        if(!ps||!ps.length) return '';
+        const i=ps[0].dataIndex, d=K.d[i];
+        const up=K.c[i]>=K.o[i];
+        return `<b>${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}</b><br>`
+          +`开 ${K.o[i]}　收 <b style="color:${up?red:grn}">${K.c[i]}</b><br>`
+          +`高 ${K.h[i]}　低 ${K.l[i]}<br>`
+          +`成交额 ${K.amt[i].toLocaleString()} 亿`
+          +(K.ma20[i]!=null?`<br>MA20 ${K.ma20[i]}`:'');
+      }},
+    grid:[{left:58,right:16,top:10,height:'63%'},
+          {left:58,right:16,top:'74%',height:'18%'}],
+    xAxis:[
+      ax({type:'category',data:K.d,gridIndex:0,boundaryGap:true,
+        axisLabel:{show:false},axisTick:{show:false}}),
+      ax({type:'category',data:K.d,gridIndex:1,boundaryGap:true,
+        axisLabel:{color:C.dim2,fontSize:10,interval:Math.max(1,Math.floor(n/11)),
+          formatter:v=>v.slice(4,6)+'/'+v.slice(6)},axisTick:{show:false}})
+    ],
+    yAxis:[
+      ax({type:'value',gridIndex:0,scale:true,splitNumber:4,
+        axisLabel:{color:C.dim2,fontSize:9.5,formatter:v=>v.toFixed(0)}}),
+      ax({type:'value',gridIndex:1,splitNumber:2,
+        axisLabel:{color:C.dim2,fontSize:9,
+          formatter:v=>v>=1000?(v/1000).toFixed(0)+'k':v}})
+    ],
+    series:[
+      {name:'上证指数',type:'candlestick',data:K.d.map((_,i)=>[K.o[i],K.c[i],K.l[i],K.h[i]]),
+        itemStyle:{color:red,color0:grn,borderColor:red,borderColor0:grn}},
+      {name:'MA20',type:'line',data:K.ma20,symbol:'none',smooth:false,
+        lineStyle:{width:1,color:'rgba(230,162,60,.75)'}},
+      {name:'成交额',type:'bar',xAxisIndex:1,yAxisIndex:1,barWidth:'62%',
+        data:K.amt.map((v,i)=>({value:v,
+          itemStyle:{color:K.c[i]>=K.o[i]?'rgba(240,72,62,.55)':'rgba(31,174,122,.55)'}}))}
+    ]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+  const i=n-1, up=K.c[i]>=K.o[i];
+  const sp=document.getElementById('kline-span');
+  if(sp) sp.textContent=`${K.d[0].slice(0,4)}/${K.d[0].slice(4,6)} 起 · ${n} 个交易日`;
+  document.getElementById('kline-tag').innerHTML =
+    `<b style="color:${up?'#f0483e':'#1fae7a'}">${K.c[i]}</b>`
+    +`　${up?'+':''}${(((K.c[i]/K.c[i-1]-1)*100)).toFixed(2)}%`
+    +`　区间 ${K.lo}–${K.hi}`;
+})();
+
+/* ---------- 国家队宽基 ETF 成交额 ---------- */
+(function(){
+  const E=D.ntetf, ch=echarts.init(document.getElementById('ch-nt'));
+  const pal=['#f0483e','#ff8a5c','#e6a23c','#c9a227','#8d9bb5','#4a9eff','#37c98f','#1fae7a','#7c5cff','#b07cff','#ff6b9d','#5ad1c8','#8fd14f','#d17cff','#c0c8d8'];
+  ch.setOption({
+    grid:{left:48,right:48,top:24,bottom:26},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11},
+      axisPointer:{type:'shadow'},
+      formatter:p=>{
+        const tot=p.filter(x=>x.seriesName!=='合计20日均'&&x.seriesName!=='放量倍数')
+          .reduce((s,x)=>s+(x.value||0),0);
+        const r=p.find(x=>x.seriesName==='放量倍数');
+        return `<b>${p[0].axisValue}</b>　合计 <b>${tot.toFixed(0)}</b> 亿`
+          +(r&&r.value!=null?`　/20日均 <b>${r.value.toFixed(2)}x</b>`:'')
+          +'<br>'+p.filter(x=>x.seriesName!=='合计20日均'&&x.seriesName!=='放量倍数'&&x.value>0)
+            .map(x=>`${x.marker}${x.seriesName} ${x.value.toFixed(1)} 亿`).join('<br>');
+      }},
+    legend:{show:true,type:'scroll',right:6,top:0,textStyle:{color:C.dim2,fontSize:10},itemWidth:10,itemHeight:6},
+    xAxis:ax({type:'category',data:E.d,
+      axisLabel:{color:C.dim2,fontSize:10,interval:Math.max(1,Math.floor(E.d.length/8)),
+        formatter:v=>v.slice(2,4)+'/'+v.slice(4,6)}}),
+    yAxis:[
+      ax({type:'value',name:'亿元',nameTextStyle:{color:C.dim2,fontSize:9},
+        axisLabel:{color:C.dim2,fontSize:10}}),
+      ax({type:'value',min:0,max:5,splitLine:{show:false},
+        axisLabel:{color:C.dim2,fontSize:10,formatter:v=>v.toFixed(1)+'x'}})
+    ],
+    series:[
+      ...E.series.map((s,i)=>({name:s.name,type:'bar',stack:'etf',data:s.v,
+        itemStyle:{color:pal[i%pal.length]},barWidth:'72%'})),
+      {name:'合计20日均',type:'line',data:E.ma20,symbol:'none',
+        lineStyle:{width:1.3,color:'rgba(230,233,239,.75)'}},
+      {name:'放量倍数',type:'line',data:E.ratio,yAxisIndex:1,symbol:'none',
+        lineStyle:{width:1,color:'rgba(230,162,60,.85)',type:'dashed'},
+        markLine:{silent:true,symbol:'none',
+          data:[{yAxis:2,lineStyle:{color:'rgba(240,72,62,.45)',type:'dotted',width:1},
+                 label:{show:true,position:'insideEndTop',formatter:'2x 托底线',
+                        color:'rgba(240,72,62,.8)',fontSize:9.5}}]}},
+      {name:'托底信号',type:'scatter',yAxisIndex:1,symbol:'triangle',symbolSize:7,
+        data:E.ratio.map(v=>(v!=null&&v>=2)?v:null),
+        itemStyle:{color:'#ff4d3d'},z:8}
+    ]
+  });
+  window.addEventListener('resize',()=>ch.resize());
+  document.getElementById('nt-tag').textContent=E.tag;
+  document.getElementById('nt-note').textContent=
+    '解读：'+E.judge+'（近 5 日合计成交额 = 前 60 日均值的 '+(E.r5==null?'—':E.r5+' 倍')+'），'
+    +'今日 300 系列占宽基成交额 '+E.p300+'%。'
+    +'柱为各只宽基 ETF 当日成交额（亿元），白线为合计 20 日均值，橙色虚线为合计 ÷ 20 日均值（右轴），'
+    +'红点线 2x 为常见托底阈值。';
+})();
+
+/* ---------- 两融余额走势 ---------- */
+(function(){
+  const M=D.margin; if(!M||!M.d||!M.d.length) return;
+  const ch=echarts.init(document.getElementById('ch-margin'));
+  const last=M.v[M.v.length-1], first=M.v[0];
+  const chg=(last/first-1)*100;
+  const peak=Math.max(...M.v);
+  // 日K蜡烛：昨值当开盘、今值当收盘，红烛＝余额增加、绿烛＝减少
+  const mOpen=M.v.map((x,i)=> i? M.v[i-1] : x);
+  const mCandle=M.v.map((x,i)=>[mOpen[i], x, Math.min(mOpen[i],x), Math.max(mOpen[i],x)]);
+  ch.setOption({
+    grid:{left:62,right:56,top:18,bottom:6},
+    tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+      textStyle:{color:C.txt,fontSize:11},
+      formatter:p=>{
+        let s='<b>'+p[0].axisValue+'</b>';
+        p.forEach(x=>{
+          if(x.value==null) return;
+          if(Array.isArray(x.value)){
+            const [o,c,lo,hi]=x.value;
+            const d=c-o;
+            s+=`<br/>${x.marker}两融余额 <b>${(c/10000).toFixed(3)} 万亿</b>`
+              +`（较前日 ${d>=0?'+':''}${d.toFixed(0)} 亿）`;
+          } else {
+            s+=`<br/>${x.marker}${x.seriesName} <b>${(x.value/10000).toFixed(3)} 万亿</b>`;
+          }
+        });
+        return s;}},
+    xAxis:ax({type:'category',data:M.d,boundaryGap:false,
+      axisLabel:{show:false}}),
+    yAxis:ax({type:'value',scale:true,name:'亿元',nameTextStyle:{color:C.dim2,fontSize:9},
+      axisLabel:{color:C.dim2,fontSize:10,formatter:v=>(v/10000).toFixed(2)+'万亿'}}),
+    series:[
+      {name:'两融余额',type:'candlestick',data:mCandle,barMaxWidth:6,
+        itemStyle:{color:C.up,color0:C.down,borderColor:C.up,borderColor0:C.down,borderWidth:1}},
+      {name:'MA20',type:'line',data:M.ma20,symbol:'none',
+        lineStyle:{width:1,color:C.warn,type:'dashed'}}
+    ]
+  });
+
+  /* 第二格：融资买入额占成交额比（流量） */
+  if(M.r && M.r.length){
+    const ch2=echarts.init(document.getElementById('ch-margin-ratio'));
+    ch2.setOption({
+      grid:{left:62,right:56,top:14,bottom:26},
+      tooltip:{trigger:'axis',backgroundColor:'#171b26',borderColor:C.line,
+        textStyle:{color:C.txt,fontSize:11},
+        formatter:p=>{
+          let s='<b>'+p[0].axisValue+'</b>';
+          p.forEach(x=>{ if(x.value==null) return;
+            s+=`<br/>${x.marker}${x.seriesName} <b>${Number(x.value).toFixed(2)}%</b>`; });
+          return s;}},
+      xAxis:ax({type:'category',data:M.d,boundaryGap:false,
+        axisLabel:{color:C.dim2,fontSize:10,interval:Math.max(1,Math.floor(M.d.length/11)),
+          formatter:v=>v.slice(2,4)+'/'+v.slice(4,6)}}),
+      yAxis:ax({type:'value',scale:true,name:'占比',nameTextStyle:{color:C.dim2,fontSize:9},
+        axisLabel:{color:C.dim2,fontSize:10,formatter:v=>v.toFixed(1)+'%'}}),
+      series:[
+        {name:'融资买入额占比',type:'line',data:M.r,symbol:'none',
+          lineStyle:{width:1,color:'#e0a33e',opacity:.35}},
+        {name:'占比MA20',type:'line',data:M.rma20,symbol:'none',
+          lineStyle:{width:1.8,color:'#e0a33e'}}
+      ]
+    });
+    window.addEventListener('resize',()=>ch2.resize());
+  }
+  window.addEventListener('resize',()=>ch.resize());
+  const tag=document.getElementById('mg-tag');
+  if(tag){ tag.textContent=(last/10000).toFixed(2)+' 万亿'; }
+  const note=document.getElementById('mg-note');
+  if(note){
+    let s='解读：区间内两融余额从 '+(first/10000).toFixed(2)+' 万亿到 '+(last/10000).toFixed(2)
+      +' 万亿（'+(chg>=0?'+':'')+chg.toFixed(1)+'%），区间峰值 '+(peak/10000).toFixed(2)
+      +' 万亿；当前较峰值 '+(last/peak-1>=0?'+':'')+((last/peak-1)*100).toFixed(1)+'%。'
+      +'余额下降 = 杠杆资金在主动去化；余额回升而指数不涨 = 杠杆在逆势加仓，需警惕。';
+    if(M.rlast!=null){
+      s+='<br/>黄线为<b>融资买入额占全市场成交额比</b>（右轴），看的是杠杆资金每天愿不愿意出手：'
+        +'最新 '+M.rlast+'%（'+(M.rdate||'')+'），处于区间 '+(M.rpct!=null?M.rpct+'% 分位':'—')
+        +'，区间最低 '+(M.rmin!=null?M.rmin+'%':'—')+'、最高 '+(M.rmax!=null?M.rmax+'%':'—')+'。'
+        +'<b>余额是存量，占比是流量</b>——余额还高但占比掉到低位，说明杠杆盘还在里面但已经不愿意加，'
+        +'这比余额下降更早反映情绪。';
+    }
+    s+='Tushare 两融为 T+1 披露，最新一根可能滞后一个交易日。';
+    note.innerHTML=s;
+  }
+})();
+
+(function(){
+  var S = D.short; if(!S) return;
+  var E = function(v){ return String(v==null?'':v).replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]); }); };
+  var NN = function(v,d){ d = d==null?2:d; return (v==null || typeof v!=='number' || !isFinite(v)) ? '—' : v.toFixed(d); };
+  var SG = function(v,d){ d = d==null?1:d; return (v==null || typeof v!=='number' || !isFinite(v)) ? '—' : (v>0?'+':'') + v.toFixed(d) + '%'; };
+  var CC = function(v){ return (v==null||typeof v!=='number') ? 'gry' : (v>0?'red':(v<0?'grn':'gry')); };
+  var BC = function(b){ return b>=5?'sb5':(b>=3?'sb3':(b===2?'sb2':'sb1')); };
+  var HH = function(t){ return t==null ? '—' : String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); };
+  var YI = function(v){ return (v==null||typeof v!=='number') ? '—' : ((v>0?'+':'') + v.toFixed(2) + '亿'); };
+  var MD = function(d){ return d ? String(d).slice(4,6)+'/'+String(d).slice(6,8) : ''; };
+  var TH = function(arr){ return '<tr>'+arr.map(function(x){ return typeof x==='string' ? '<th>'+x+'</th>' : '<th class="l">'+x.t+'</th>'; }).join('')+'</tr>'; };
+  var KP = function(l,v,s){ return '<div class="stkpi"><span class="l">'+l+'</span><span class="v num">'+v+'</span>'+(s?'<span class="s">'+s+'</span>':'')+'</div>'; };
+  var set = function(id,html){ var el=document.getElementById(id); if(el) el.innerHTML=html; };
+
+  var asof=document.getElementById('short-asof');
+  if(asof) asof.innerHTML='看板 '+MD(S.d)+' · THS '+MD(S.thsD)+(S.lag?' <i>滞后 '+S.lag+' 日</i>':'')+' · 龙虎榜 '+MD(S.lhbD);
+
+  if(S.special && S.special.rows && S.special.rows.length){
+    var h='<div class="card c-main"><h3>THS 短线情绪指数 <em>同花顺特色指数 · 当日涨跌 / 近 5 日</em><span class="tag">'+MD(S.special.d)+'</span></h3><div class="stspec">';
+    for(var i=0;i<S.special.rows.length;i++){
+      var x=S.special.rows[i]; var hh=(x.hist||[]).filter(function(v){return typeof v==='number';});
+      var mx=Math.max(1,...hh.map(function(v){return Math.abs(v);}));
+      h+='<div class="stsp"><div class="spn">'+E(x.n)+'</div><div class="spv num '+CC(x.p)+'">'+SG(x.p,2)+'</div><div class="spr num">5日 '+SG(x.r5,1)+'</div><div class="spb">';
+      for(var j=0;j<hh.length;j++) h+='<i style="height:'+Math.max(8,Math.abs(hh[j])/mx*100).toFixed(1)+'%;background:'+(hh[j]>=0?'rgba(240,72,62,.75)':'rgba(31,174,122,.75)')+'"></i>';
+      h+='</div></div>';
+    }
+    set('short-special', h+'</div></div>');
+  }
+
+  var P=S.pool;
+  if(P && P.items && P.items.length){
+    var L0=S.ladder||{};
+    var h='<div class="card c-main"><h3>涨停全览 · 同花顺涨停池 <em>连板 / 首封 / 封单 / 原因 · 含 ST</em><span class="tag">'+MD(P.d)+' · '+P.n+' 只</span></h3>';
+    h+='<div class="stkpis">'+KP('涨停',P.n,'ST '+P.st)+KP('封单合计',P.seal==null?'—':P.seal.toFixed(1)+' 亿',P.maxseal==null?'':'最大封单 '+P.maxseal.toFixed(0)+' 亿')+KP('竞价封板',P.yizi,'10:00 前 '+P.early)+KP('最高连板',(L0.maxb==null?'—':L0.maxb)+' 板','')+'</div>';
+    h+='<div class="stscroll"><table class="sttbl"><thead>'+TH(['板',{t:'股票',l:1},'首封','封单亿','成交亿','换手%','主力亿',{t:'涨停原因',l:1}])+'</thead><tbody>';
+    for(var i=0;i<P.items.length;i++){
+      var x=P.items[i];
+      h+='<tr><td><span class="stb '+BC(x.b)+'">'+x.b+'板</span></td><td class="l">'+E(x.n)+(x.st?'<i class="stflag">ST</i>':'')+'</td><td class="num">'+HH(x.t)+'</td><td class="num">'+(x.seal==null?'—':x.seal.toFixed(2))+'</td><td class="num">'+(x.a==null?'—':x.a.toFixed(1))+'</td><td class="num">'+(x.to==null?'—':x.to.toFixed(1))+'</td><td class="num '+CC(x.net)+'">'+YI(x.net)+'</td><td class="l rs" title="'+E((x.sec||x.i||'')+' · '+(x.r||''))+'">'+E(x.r||'—')+'</td></tr>';
+    }
+    h+='</tbody></table></div><div class="note">同花顺涨停池含 ST（本日 '+P.st+' 只）；连板 / 首封 / 封单 / 原因来自同花顺 special.limit-up-pool，成交 / 换手 / 主力净额由本地库按同一交易日补齐。'+(S.lag?'同花顺数据落后看板 '+S.lag+' 个交易日。':'')+'</div></div>';
+    set('short-pool',h);
+  }
+
+  var L=S.ladder;
+  if(L){
+    var h='<h3>连板 · 梯队与晋级 <em>同花顺涨停池逐日比对 · 1进2 / 连板晋级 / 昨停溢价</em><span class="tag">'+MD(L.d)+' · 最高 '+L.maxb+' 板</span></h3>';
+    h+='<div class="stkpis">'+KP('1进2',L.p1==null?'—':L.p1.toFixed(1)+'%',(L.c1==null?'—':L.c1)+'/'+(L.b1==null?'—':L.b1))+KP('连板晋级',L.pl==null?'—':L.pl.toFixed(1)+'%',(L.cl==null?'—':L.cl)+'/'+(L.b2==null?'—':L.b2))+KP('昨停溢价',L.yz==null?'—':SG(L.yz,2),'红盘率 '+(L.red==null?'—':L.red+'%'))+'</div>';
+    h+='<div class="stlad">';
+    for(var i=0;i<(L.levels||[]).length;i++){
+      var x=L.levels[i];
+      h+='<div class="stlv"><div class="stlvh"><span class="stb '+BC(x.b)+'">'+x.b+'板</span><b>'+x.n+' 只</b><em>'+(x.seal==null?'':'封单 '+x.seal.toFixed(2)+' 亿')+'</em></div><div class="stnmline">'+E((x.names||[]).join(' · '))+'</div></div>';
+    }
+    h+='</div>';
+    if(L.lianban&&L.lianban.length){
+      h+='<div class="stsub">连板核心（≥2 板，按 板数 → 封单）</div><div class="stlblist">';
+      for(var i=0;i<Math.min(12,L.lianban.length);i++){
+        var x=L.lianban[i];
+        h+='<div class="stlbr"><span class="stb '+BC(x.b)+'">'+x.b+'板</span><span class="nm">'+E(x.n)+'</span><span class="rs" title="'+E(x.r||'')+'">'+E(x.r||'—')+'</span><span class="num">'+(x.seal==null?'—':x.seal.toFixed(2)+'亿')+'</span></div>';
+      }
+      h+='</div>';
+    }
+    if(L.hist&&L.hist.length){
+      h+='<div class="sthist"><div class="stsub">近 5 日晋级 / 溢价</div><table class="sttbl"><thead>'+TH(['日期','涨停','连板','1进2','晋级','昨停溢价','红盘率'])+'</thead><tbody>';
+      for(var i=0;i<L.hist.length;i++){
+        var x=L.hist[i];
+        h+='<tr><td class="num">'+MD(x.d)+'</td><td class="num">'+x.zt+'</td><td class="num">'+x.lb2+'</td><td class="num">'+(x.p1==null?'—':x.p1+'%')+'</td><td class="num">'+(x.pl==null?'—':x.pl+'%')+'</td><td class="num '+CC(x.yz)+'">'+(x.yz==null?'—':SG(x.yz,2))+'</td><td class="num">'+(x.red==null?'—':x.red+'%')+'</td></tr>';
+      }
+      h+='</tbody></table></div>';
+    }
+    h+='<div class="note">1进2＝昨日首板（continue_day_cnt=1）今日续板的比例；连板晋级＝昨日 2 板及以上今日续板的比例；昨停溢价＝昨日涨停股今日平均涨跌幅。口径为同花顺涨停池（含 ST），与本地 Tushare 非 ST 口径略有差异。</div>';
+    set('short-ladder',h);
+  }
+
+  var H=S.hot;
+  if(H && H.rows && H.rows.length){
+    var h='<h3>强势个股 · 同花顺人气榜 <em>Top 30 · 名次变化 / 今涨 / 5 日 / 换手 / 主力净额</em><span class="tag">'+MD(H.d)+' · 涨停 '+H.lu+' · 新进 '+H.new+'</span></h3>';
+    h+='<div class="stscroll"><table class="sttbl"><thead>'+TH(['#',{t:'股票',l:1},'今涨','5日','换手%','主力亿','板'])+'</thead><tbody>';
+    for(var i=0;i<Math.min(18,H.rows.length);i++){
+      var x=H.rows[i];
+      var ch = x.new ? '<i class="stnew">新</i>' : (x.dl ? '<i class="'+(x.dl>0?'stu':'std')+'">'+(x.dl>0?'▲':'▼')+Math.abs(x.dl)+'</i>' : '');
+      h+='<tr title="'+E(x.rs||'')+'"><td class="num">'+x.r+ch+'</td><td class="l">'+E(x.n)+(x.st?'<i class="stflag">ST</i>':'')+'</td><td class="num '+CC(x.p)+'">'+SG(x.p,1)+'</td><td class="num '+CC(x.r5)+'">'+SG(x.r5,1)+'</td><td class="num">'+(x.to==null?'—':x.to.toFixed(1))+'</td><td class="num '+CC(x.net)+'">'+YI(x.net)+'</td><td class="num">'+(x.b?'<span class="stb '+BC(x.b)+'">'+x.b+'板</span>':'—')+'</td></tr>';
+    }
+    h+='</tbody></table></div><div class="note">人气榜 = 同花顺热榜 Top30。▲/▼ = 较上一榜日名次变化，「新」= 上一榜日未进 Top30。今涨 / 5 日 / 换手 / 主力净额由本地库按同一交易日补齐，「板」= 当日同花顺涨停池连板数。热榜不代表未来收益。</div>';
+    set('short-hot',h);
+  }
+
+  if(S.sectors){
+    var kinds=['concept','ind'];
+    for(var k=0;k<kinds.length;k++){
+      var kind=kinds[k];
+      var rows = kind==='ind' ? S.sectors.inds : S.sectors.concepts;
+      if(!rows || !rows.length) continue;
+      var h='<h3>'+(kind==='ind'?'强势行业 · 同花顺行业指数':'强势概念 · 同花顺概念指数')+' <em>按 5 日涨幅 · 成交额 ≥ '+(kind==='ind'?20:50)+' 亿 · 涨停数剔 ST</em><span class="tag">'+MD(S.sectors.d)+' · '+rows.length+' 个</span></h3>';
+      h+='<div class="stscroll"><table class="sttbl"><thead>'+TH(['#',{t:'板块',l:1},'今日','5日','20日','涨停',{t:'龙头',l:1}])+'</thead><tbody>';
+      for(var i=0;i<rows.length;i++){
+        var x=rows[i];
+        h+='<tr title="'+E(x.n+' · 3日 '+SG(x.r3,1)+' · 10日 '+SG(x.r10,1)+' · 成交 '+x.a+' 亿（量比 '+(x.ar==null?'—':x.ar)+'x）')+'"><td class="num">'+(i+1)+'</td><td class="l">'+E(x.n)+'</td><td class="num '+CC(x.p)+'">'+SG(x.p,1)+'</td><td class="num '+CC(x.r5)+'">'+SG(x.r5,1)+'</td><td class="num '+CC(x.r20)+'">'+SG(x.r20,1)+'</td><td class="num">'+(x.lu||'—')+'</td><td class="l">'+E(x.ld||'—')+(x.ldb>=2?'<i class="stldb">'+x.ldb+'板</i>':'')+'</td></tr>';
+      }
+      h+='</tbody></table></div>';
+      if(kind==='concept' && S.sectors.lutop && S.sectors.lutop.length){
+        h+='<div class="stlu"><span class="stlul">涨停家数 Top</span>';
+        for(var i=0;i<S.sectors.lutop.length;i++){
+          var x=S.sectors.lutop[i];
+          h+='<span class="stluc" title="'+E(x.n+' · 今日 '+SG(x.p,2)+' · 5日 '+SG(x.r5,1)+' · 龙头 '+(x.ld||'—'))+'">'+E(x.n)+'<b>'+x.lu+'</b></span>';
+        }
+        h+='</div>';
+      }
+      h+='<div class="note">概念 / 行业指数为同花顺指数（ths_index_daily，千元→亿元）。涨停数、龙头按 ref.db 的 ths_member 成分匹配当日同花顺涨停池（剔 ST，龙头按 连板 → 封单 取最大）。</div>';
+      set(kind==='ind'?'short-inds':'short-concepts', h);
+    }
+  }
+
+  var BH=S.lhb;
+  if(BH){
+    var h='<div class="card c-main"><h3>龙虎榜 · 当日 <em>净买榜 / 机构专用席位 / 活跃营业部 · 同一股票取成交额最大的主榜理由</em><span class="tag">'+MD(BH.d)+' · '+BH.n+' 只</span></h3>';
+    h+='<div class="stkpis">'+KP('上榜',BH.n,'原始 '+BH.rows+' 条')+KP('主榜净买',YI(BH.net))+KP('机构净买',YI(BH.inst),'净买 '+BH.instStocks+' 只')+KP('净买家数',BH.pos,'共 '+BH.n+' 只')+'</div>';
+    h+='<div class="stscroll"><table class="sttbl"><thead>'+TH([{t:'股票',l:1},'涨跌','净买亿','净买占比%','机构亿',{t:'上榜原因',l:1}])+'</thead><tbody>';
+    for(var i=0;i<BH.buy.length;i++){
+      var x=BH.buy[i];
+      h+='<tr title="'+E(x.rsFull)+'"><td class="l">'+E(x.n)+(x.to==null?'':'<span style="color:#5d6577;margin-left:6px;font-size:10px">'+x.to+'%</span>')+'</td><td class="num '+CC(x.p)+'">'+SG(x.p,1)+'</td><td class="num '+CC(x.net)+'">'+(x.net==null?'—':(x.net>0?'+':'')+x.net.toFixed(2))+'</td><td class="num">'+(x.rate==null?'—':x.rate.toFixed(1))+'</td><td class="num '+CC(x.inst)+'">'+(x.inst==null?'—':(x.inst>0?'+':'')+x.inst.toFixed(2))+'</td><td class="l rs" title="'+E(x.rsFull)+'">'+E(x.rs)+'</td></tr>';
+    }
+    h+='</tbody></table></div>';
+    var blocks = '';
+    var one = function(title, arr, val){
+      var s='<div><div class="stsub">'+title+'</div>';
+      for(var i=0;i<arr.length;i++){
+        var v=val(arr[i]);
+        s+='<div class="stlbrow"><span title="'+E(arr[i].n)+'">'+E(arr[i].n)+'</span><span class="num" style="color:'+(v>=0?'#f0483e':'#1fae7a')+'">'+YI(v)+'</span></div>';
+      }
+      return s+'</div>';
+    };
+    blocks += one('机构净买 Top',(BH.instBuy||[]).slice(0,5),function(x){return x.inst;});
+    blocks += one('机构净卖 Top',(BH.instSell||[]).slice(0,4),function(x){return x.inst;});
+    blocks += one('净卖榜 Top',(BH.sell||[]).slice(0,5),function(x){return x.net;});
+    var seats='<div><div class="stsub">活跃席位 Top</div>';
+    var SE=(BH.seats||[]).slice(0,5);
+    for(var i=0;i<SE.length;i++) seats+='<div class="stlbrow"><span title="'+E(SE[i].n)+'">'+E(SE[i].n)+'</span><span class="num red">'+YI(SE[i].v)+'</span></div>';
+    blocks += seats+'</div>';
+    h+='<div class="stlhbcols">'+blocks+'</div>';
+    h+='<div class="note">净买 / 净卖来自 Tushare top_list；机构净买 = 「机构专用」席位的 net_buy 合计，按同一 (股票, 上榜理由) 匹配。一只股票有多个上榜理由时取 l_amount 最大的一条为主榜，避免重复计数；活跃席位剔除了 自然人 / 中小投资者 / 机构投资者 等非营业部口径。</div></div>';
+    set('short-lhb',h);
+  }
+})();
+
+document.getElementById('foot').innerHTML=D.foot;
+</script>
+</body>
+</html>

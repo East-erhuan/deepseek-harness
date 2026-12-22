@@ -32,7 +32,11 @@ const React = {
 }
 
 const realFetch = globalThis.fetch
-globalThis.fetch = (u, o) => realFetch(new URL(u, BASE), o)
+const SUMMARY_FILE = process.env.OWSO_SUMMARY_FILE
+const SUMMARY_BODY = SUMMARY_FILE ? fs.readFileSync(SUMMARY_FILE, 'utf8') : null
+globalThis.fetch = (u, o) => (SUMMARY_BODY
+  ? Promise.resolve(new Response(SUMMARY_BODY, { status: 200, headers: { 'content-type': 'application/json' } }))
+  : realFetch(new URL(u, BASE), o))
 globalThis.setInterval = () => 0
 globalThis.clearInterval = () => {}
 

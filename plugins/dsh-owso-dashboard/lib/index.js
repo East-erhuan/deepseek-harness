@@ -402,6 +402,8 @@ function compact(dir, doc) {
             : null,
         }
       : null,
+    // 短线增强：同花顺涨停池 / 人气榜 / 概念指数 + 本地龙虎榜（build.py → short_term.py）
+    short: p.short || null,
     margin: p.margin
       ? {
           d: tail(p.margin.d, 250),
@@ -642,7 +644,7 @@ export function apply(ctx, config = {}) {
   // ------------------------------------------------------------------ tools
   const statusTool = {
     name: 'owso_status',
-    description: '读 owso 市场看板的最新读数（数据日期、状态机仓位上限、0AMV 活筹、广度、涨停梯队、风险水位、申万强弱等）。只读，不触发更新。用户问“看板现在什么状态”“仓位多少”“0AMV 怎么样”“市场广度多少”时使用。',
+    description: '读 owso 市场看板的最新读数（数据日期、状态机仓位上限、0AMV 活筹、广度、涨停梯队、同花顺涨停池/连板晋级/强势概念/人气榜/龙虎榜、风险水位、申万强弱等）。只读，不触发更新。用户问“看板现在什么状态”“仓位多少”“0AMV 怎么样”“市场广度多少”“龙虎榜、连板、强势板块”时使用。',
     parameters: { type: 'object', additionalProperties: false, properties: {} },
     timeoutMs: 30_000,
     output: {
@@ -660,7 +662,7 @@ export function apply(ctx, config = {}) {
 
   const refreshTool = {
     name: 'owso_refresh',
-    description: '重跑 owso 看板日更（python auto_update.py）：补本地 K 线缺口 → 拉 Tushare/新浪数据 → 重算 0AMV 与五层指标 → 重写 out/index.html 与快照。默认 --force 跳过 19:00 时间闸门，随时可跑。用户说“刷新看板”“更新数据”“把今天的行情补上”时使用。',
+    description: '重跑 owso 看板日更（python auto_update.py）：补本地 K 线缺口 → 拉 Tushare/新浪数据（含龙虎榜）→ 重算 0AMV 与五层指标 + 同花顺短线增强 → 重写 out/index.html 与快照。默认 --force 跳过 19:00 时间闸门，随时可跑。用户说“刷新看板”“更新数据”“把今天的行情补上”时使用。',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -762,6 +764,30 @@ function renderStatus(v) {
     const lad = (lim.ladder || []).map((x) => `${x.s}板${x.n}`).join(' / ')
     L.push('', `**涨停 ${lim.up} / 跌停 ${lim.down}**，炸板率 ${lim.touched ? Math.round((lim.broken / lim.touched) * 100) : 0}%${lad ? `，梯队 ${lad}` : ''}`)
   }
+  const SH = v.short
+  if (SH && (SH.pool || SH.lhb)) {
+    const fmtD = (x) => (x && String(x).length >= 8 ? `${String(x).slice(4, 6)}/${String(x).slice(6, 8)}` : (x || '—'))
+    const ths = SH.thsD ? `${fmtD(SH.thsD)}${SH.lag ? `（落后 ${SH.lag} 个交易日）` : ''}` : '—'
+    L.push('', `**短线增强 · 同花顺 ${ths}**`)
+    if (SH.pool) {
+      L.push(`- 涨停池 **${SH.pool.n}** 只（ST ${SH.pool.st}），封单合计 ${SH.pool.seal} 亿；最高 **${SH.ladder?.maxb ?? '—'} 连板**`)
+    }
+    if (SH.ladder) {
+      const L2 = SH.ladder
+      L.push(`- 连板晋级：1进2 **${L2.p1 == null ? '—' : L2.p1 + '%'}**（${L2.c1}/${L2.b1}）· 连板晋级 **${L2.pl == null ? '—' : L2.pl + '%'}**（${L2.cl}/${L2.b2}）· 昨停溢价 **${L2.yz == null ? '—' : (L2.yz > 0 ? '+' : '') + L2.yz + '%'}**（红盘率 ${L2.red ?? '—'}%）`)
+      if (L2.lianban?.length) L.push(`- 连板核心：${L2.lianban.slice(0, 8).map((x) => `${x.n} ${x.b}板`).join('、')}`)
+    }
+    if (SH.sectors?.concepts?.length) {
+      L.push(`- 强势概念（THS 5日）：${SH.sectors.concepts.slice(0, 6).map((x) => `${x.n} ${pct(x.r5)}${x.lu ? `（${x.lu}涨停）` : ''}`).join('、')}`)
+    }
+    if (SH.hot?.rows?.length) {
+      L.push(`- 人气榜：${SH.hot.rows.slice(0, 6).map((x) => `${x.r}.${x.n} ${pct(x.p)}`).join('、')}（涨停 ${SH.hot.lu} · 新进 ${SH.hot.new}）`)
+    }
+    if (SH.lhb) {
+      const H = SH.lhb
+      L.push(`- 龙虎榜 ${fmtD(H.d)}：${H.n} 只上榜 · 净买 ${H.net > 0 ? '+' : ''}${H.net} 亿 · 机构 ${H.inst > 0 ? '+' : ''}${H.inst} 亿 · 净买 ${H.pos} 只` + (H.buy?.[0] ? `；买一 ${H.buy[0].n} ${H.buy[0].net > 0 ? '+' : ''}${H.buy[0].net} 亿` : ''))
+    }
+  }
   if (v.risk?.length) {
     L.push('', '**风险水位**')
     for (const r of v.risk) L.push(`- ${r.t}：${r.v}${r.p != null ? `（${Math.round(r.p * 100)}% 分位）` : ''} → ${r.q}`)
@@ -789,3 +815,5 @@ function renderRefresh(v) {
   if (v.log) L.push('', '```', v.log.trim().split('\n').slice(-14).join('\n'), '```')
   return L.join('\n')
 }
+
+export { compact }

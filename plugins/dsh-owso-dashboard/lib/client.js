@@ -283,6 +283,68 @@ window.__ModuleLoader__.load({
  display:inline-block;border:1px solid}
 .ow .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;
  height:100%;gap:12px;padding:40px;text-align:center}
+/* ---------- 短线增强 · 同花顺 × 本地 ---------- */
+.ow .stkpis{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;margin:0 0 8px}
+.ow .stkpi{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.ow .stkpi .l{font-size:10px;color:#5d6577}
+.ow .stkpi .v{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.ow .stkpi .s{font-size:10px;color:#5d6577}
+.ow .stscroll{overflow:auto;max-height:560px}
+.ow table.sttbl{width:100%;border-collapse:collapse}
+.ow .sttbl th{font-weight:400;font-size:10px;color:#5d6577;text-align:right;padding:3px 5px;
+ border-bottom:1px solid #232937;white-space:nowrap}
+.ow .sttbl td{font-size:10.8px;padding:3px 5px;text-align:right;
+ border-bottom:1px solid rgba(35,41,55,.5);white-space:nowrap}
+.ow .sttbl th:first-child,.ow .sttbl td:first-child{text-align:left}
+.ow .sttbl tbody tr:hover{background:rgba(74,158,255,.06)}
+.ow .sttbl .stleft{text-align:left}
+.ow .sttbl .rs{max-width:460px;overflow:hidden;text-overflow:ellipsis;color:#8b93a3}
+.ow .stb{display:inline-block;min-width:28px;text-align:center;font-size:10px;line-height:15px;
+ padding:0 4px;border-radius:4px;border:1px solid;font-weight:600}
+.ow .stb1{color:#9aa4b4;border-color:rgba(154,164,180,.3);background:rgba(154,164,180,.08)}
+.ow .stb2{color:#f0a35e;border-color:rgba(240,163,94,.35);background:rgba(240,163,94,.1)}
+.ow .stb3,.ow .stb4{color:#ff7b6b;border-color:rgba(255,123,107,.4);background:rgba(255,123,107,.12)}
+.ow .stb5,.ow .stb6,.ow .stb7,.ow .stb8,.ow .stb9{color:#ffd166;border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.13)}
+.ow .stflag{font-style:normal;margin-left:4px;font-size:9px;color:#e6a23c;
+ border:1px solid rgba(230,162,60,.4);border-radius:3px;padding:0 3px}
+.ow .stsub{font-size:10.5px;color:#8b93a3;margin:9px 0 4px;letter-spacing:.3px}
+.ow .stlad{display:flex;flex-direction:column}
+.ow .stlv{border-top:1px solid rgba(35,41,55,.65);padding:5px 0 4px}
+.ow .stlv:first-child{border-top:0}
+.ow .stlvh{display:flex;align-items:center;gap:8px;font-size:11px}
+.ow .stlvh b{font-weight:600}
+.ow .stlvh em{font-style:normal;color:#5d6577;font-size:10px;margin-left:auto}
+.ow .stnmline{font-size:10.5px;color:#8b93a3;line-height:1.7;margin-top:2px}
+.ow .stlblist{display:flex;flex-direction:column;gap:4px}
+.ow .stlbr{display:grid;grid-template-columns:34px 62px 1fr 52px;gap:6px;align-items:center;font-size:10.8px}
+.ow .stlbr .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.ow .stlbr .rs{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5d6577;font-size:10px}
+.ow .stlbr .num{text-align:right;color:#8b93a3}
+.ow .sthist{margin-top:8px;border-top:1px solid rgba(35,41,55,.65);padding-top:5px}
+.ow .stspec{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ow .stsp{border:1px solid rgba(35,41,55,.7);border-radius:6px;padding:7px 9px;background:rgba(255,255,255,.015);min-width:0}
+.ow .stsp .spn{font-size:10.5px;color:#8b93a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ow .stsp .spv{font-size:17px;font-weight:600;letter-spacing:-.3px;margin-top:2px}
+.ow .stsp .spr{font-size:10px;color:#5d6577;margin-top:1px}
+.ow .stsp .spb{display:flex;align-items:flex-end;gap:2px;height:16px;margin-top:5px}
+.ow .stsp .spb i{flex:1;border-radius:1px 1px 0 0;min-height:2px}
+.ow .stlu{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.ow .stlu .stlul{font-size:10px;color:#5d6577;margin-right:2px}
+.ow .stluc{display:inline-flex;align-items:baseline;gap:4px;font-size:10.5px;padding:1px 6px;
+ border:1px solid rgba(201,162,39,.3);border-radius:4px;color:#c8b36a;background:rgba(201,162,39,.07)}
+.ow .stluc b{color:#ffd166;font-weight:600}
+.ow .stldb{font-style:normal;font-size:9px;color:#c9a227;margin-left:4px;border:1px solid rgba(201,162,39,.35);
+ border-radius:3px;padding:0 3px}
+.ow .stnew{font-style:normal;font-size:9px;color:#4a9eff;margin-left:3px;border:1px solid rgba(74,158,255,.35);
+ border-radius:3px;padding:0 2px}
+.ow .stu{font-style:normal;font-size:9px;color:#f0483e;margin-left:3px}
+.ow .std{font-style:normal;font-size:9px;color:#1fae7a;margin-left:3px}
+.ow .stlhbcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
+.ow .stlbrow{display:flex;justify-content:space-between;gap:8px;font-size:10.8px;padding:2px 0;min-width:0}
+.ow .stlbrow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8b93a3}
+.ow .stlbrow span:last-child{flex:0 0 auto}
+@media(max-width:1180px){.ow .stspec{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ow .stlhbcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1500px){.ow .indgrid{grid-template-columns:repeat(6,1fr)}}
 @media(max-width:1180px){.ow .kpi{grid-column:span 4}
  .ow .c-half,.ow .c-third{grid-column:span 12}
@@ -1498,6 +1560,200 @@ window.__ModuleLoader__.load({
     )
   }
 
+    // ------------------------------------------------- 短线增强 · 同花顺 × 本地
+
+    const stBcls = (v) => (isNum(v) ? (v > 0 ? 'red' : v < 0 ? 'grn' : 'gry') : 'gry')
+    const stBoard = (b) => (b >= 5 ? 'stb5' : b >= 3 ? 'stb3' : b === 2 ? 'stb2' : 'stb1')
+    const stHH = (t) => (isNum(t)
+      ? `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
+      : '—')
+    const stYi = (v) => (isNum(v) ? `${v > 0 ? '+' : ''}${v.toFixed(2)}亿` : '—')
+    const stKpi = (l, v, s) => h('div', { className: 'stkpi' },
+      h('span', { className: 'l' }, l), h('span', { className: 'v num' }, v),
+      s ? h('span', { className: 's' }, s) : null)
+    const stTh = (arr) => h('thead', null, h('tr', null, ...arr.map((x, i) => {
+      const o = typeof x === 'string' ? { t: x } : x
+      return h('th', { key: i, className: o.l ? 'stleft' : '' }, o.t)
+    })))
+
+    function ShortSpecialCard(props) {
+      const S = props.short && props.short.special
+      if (!S || !S.rows || !S.rows.length) return null
+      return h(Card, { span: 'c-main', title: 'THS 短线情绪指数', sub: '同花顺特色指数 · 当日涨跌 / 近 5 日', tag: md(S.d) },
+        h('div', { className: 'stspec' }, ...S.rows.map((x) => {
+          const hh = (x.hist || []).filter(isNum)
+          const mx = Math.max(1, ...hh.map((v) => Math.abs(v)))
+          return h('div', { className: 'stsp', key: x.c },
+            h('div', { className: 'spn' }, x.n),
+            h('div', { className: 'spv num ' + stBcls(x.p) }, sgn(x.p, 2)),
+            h('div', { className: 'spr num' }, '5日 ' + sgn(x.r5, 1)),
+            h('div', { className: 'spb' }, ...hh.map((v, i) => h('i', {
+              key: i,
+              style: {
+                height: Math.max(8, (Math.abs(v) / mx) * 100) + '%',
+                background: v >= 0 ? 'rgba(240,72,62,.75)' : 'rgba(31,174,122,.75)',
+              },
+            }))),
+          )
+        })),
+      )
+    }
+
+    function ShortPoolCard(props) {
+      const SH = props.short || {}
+      const P = SH.pool
+      if (!P || !P.items || !P.items.length) return null
+      const L = SH.ladder || {}
+      return h(Card, { span: 'c-main', title: '涨停全览 · 同花顺涨停池', sub: '连板 / 首封 / 封单 / 原因 · 含 ST', tag: `${md(P.d)} · ${P.n} 只` },
+        h('div', { className: 'stkpis' },
+          stKpi('涨停', String(P.n), `ST ${P.st}`),
+          stKpi('封单合计', isNum(P.seal) ? P.seal.toFixed(1) + ' 亿' : '—', isNum(P.maxseal) ? '最大封单 ' + P.maxseal.toFixed(0) + ' 亿' : ''),
+          stKpi('竞价封板', String(P.yizi), `10:00 前 ${P.early}`),
+          stKpi('最高连板', (L.maxb == null ? '—' : L.maxb) + ' 板', ''),
+        ),
+        h('div', { className: 'stscroll' },
+          h('table', { className: 'sttbl' },
+            stTh(['板', { t: '股票', l: true }, '首封', '封单亿', '成交亿', '换手%', '主力亿', { t: '涨停原因', l: true }]),
+            h('tbody', null, ...P.items.map((x) => h('tr', { key: x.c },
+              h('td', null, h('span', { className: 'stb ' + stBoard(x.b) }, x.b + '板')),
+              h('td', { className: 'stleft' }, x.n, x.st ? h('i', { className: 'stflag' }, 'ST') : null),
+              h('td', { className: 'num' }, stHH(x.t)),
+              h('td', { className: 'num' }, isNum(x.seal) ? x.seal.toFixed(2) : '—'),
+              h('td', { className: 'num' }, isNum(x.a) ? x.a.toFixed(1) : '—'),
+              h('td', { className: 'num' }, isNum(x.to) ? x.to.toFixed(1) : '—'),
+              h('td', { className: 'num ' + stBcls(x.net) }, stYi(x.net)),
+              h('td', { className: 'stleft rs', title: (x.sec || x.i || '') + ' · ' + (x.r || '') }, x.r || '—'),
+            ))),
+          ),
+        ),
+        h('div', { className: 'note' }, `同花顺涨停池含 ST（本日 ${P.st} 只）；连板 / 首封 / 封单 / 原因来自同花顺 special.limit-up-pool，成交 / 换手 / 主力净额由本地库按同一交易日补齐。${SH.lag ? `同花顺数据落后看板 ${SH.lag} 个交易日。` : ''}`),
+      )
+    }
+
+    function ShortLadderCard(props) {
+      const L = props.short && props.short.ladder
+      if (!L) return null
+      const p1t = L.p1 == null ? '—' : L.p1.toFixed(1) + '%'
+      const plt = L.pl == null ? '—' : L.pl.toFixed(1) + '%'
+      const yzt = L.yz == null ? '—' : sgn(L.yz, 2)
+      return h(Card, { span: 'c-half', title: '连板 · 梯队与晋级', sub: '同花顺涨停池逐日比对 · 1进2 / 连板晋级 / 昨停溢价', tag: `${md(L.d)} · 最高 ${L.maxb} 板` },
+        h('div', { className: 'stkpis' },
+          stKpi('1进2', p1t, `${L.c1}/${L.b1}`),
+          stKpi('连板晋级', plt, `${L.cl}/${L.b2}`),
+          stKpi('昨停溢价', yzt, `红盘率 ${L.red == null ? '—' : L.red + '%'}`),
+        ),
+        h('div', { className: 'stlad' }, ...(L.levels || []).map((x) => h('div', { className: 'stlv', key: x.b },
+          h('div', { className: 'stlvh' },
+            h('span', { className: 'stb ' + stBoard(x.b) }, x.b + '板'),
+            h('b', null, x.n + ' 只'),
+            h('em', null, isNum(x.seal) ? '封单 ' + x.seal.toFixed(2) + ' 亿' : '')),
+          h('div', { className: 'stnmline' }, (x.names || []).join(' · ')),
+        ))),
+        (L.lianban && L.lianban.length) ? h('div', null,
+          h('div', { className: 'stsub' }, '连板核心（≥2 板，按 板数 → 封单）'),
+          h('div', { className: 'stlblist' }, ...L.lianban.slice(0, 12).map((x) => h('div', { className: 'stlbr', key: x.c },
+            h('span', { className: 'stb ' + stBoard(x.b) }, x.b + '板'),
+            h('span', { className: 'nm' }, x.n),
+            h('span', { className: 'rs', title: x.r }, x.r || '—'),
+            h('span', { className: 'num' }, isNum(x.seal) ? x.seal.toFixed(2) + '亿' : '—'),
+          ))),
+        ) : null,
+        (L.hist && L.hist.length) ? h('div', { className: 'sthist' },
+          h('div', { className: 'stsub' }, '近 5 日晋级 / 溢价'),
+          h('table', { className: 'sttbl' },
+            stTh(['日期', '涨停', '连板', '1进2', '晋级', '昨停溢价', '红盘率']),
+            h('tbody', null, ...L.hist.map((x) => h('tr', { key: x.d },
+              h('td', { className: 'num' }, md(x.d)),
+              h('td', { className: 'num' }, x.zt),
+              h('td', { className: 'num' }, x.lb2),
+              h('td', { className: 'num' }, x.p1 == null ? '—' : x.p1 + '%'),
+              h('td', { className: 'num' }, x.pl == null ? '—' : x.pl + '%'),
+              h('td', { className: 'num ' + stBcls(x.yz) }, x.yz == null ? '—' : sgn(x.yz, 2)),
+              h('td', { className: 'num' }, x.red == null ? '—' : x.red + '%'),
+            ))),
+          ),
+        ) : null,
+        h('div', { className: 'note' }, '1进2＝昨日首板（continue_day_cnt=1）今日续板的比例；连板晋级＝昨日 2 板及以上今日续板的比例；昨停溢价＝昨日涨停股今日平均涨跌幅。口径为同花顺涨停池（含 ST），与本地 Tushare 非 ST 口径略有差异。'),
+      )
+    }
+
+    function ShortSectorCard(props) {
+      const S = props.short && props.short.sectors
+      const kind = props.kind || 'concept'
+      const rows = S && (kind === 'ind' ? S.inds : S.concepts)
+      if (!rows || !rows.length) return null
+      return h(Card, { span: 'c-half', title: kind === 'ind' ? '强势行业 · 同花顺行业指数' : '强势概念 · 同花顺概念指数', sub: `按 5 日涨幅 · 成交额 ≥ ${kind === 'ind' ? 20 : 50} 亿 · 涨停数剔 ST`, tag: `${md(S.d)} · ${rows.length} 个` },
+        h('div', { className: 'stscroll' }, h('table', { className: 'sttbl' },
+          stTh(['#', { t: '板块', l: true }, '今日', '5日', '20日', '涨停', { t: '龙头', l: true }]),
+          h('tbody', null, ...rows.map((x, i) => h('tr', { key: x.c, title: `${x.n} · 3日 ${sgn(x.r3, 1)} · 10日 ${sgn(x.r10, 1)} · 成交 ${x.a} 亿（量比 ${x.ar == null ? '—' : x.ar}x）` },
+            h('td', { className: 'num' }, i + 1),
+            h('td', { className: 'stleft' }, x.n),
+            h('td', { className: 'num ' + stBcls(x.p) }, sgn(x.p, 1)),
+            h('td', { className: 'num ' + stBcls(x.r5) }, sgn(x.r5, 1)),
+            h('td', { className: 'num ' + stBcls(x.r20) }, sgn(x.r20, 1)),
+            h('td', { className: 'num' }, x.lu || '—'),
+            h('td', { className: 'stleft' }, x.ld || '—', x.ldb >= 2 ? h('i', { className: 'stldb' }, x.ldb + '板') : null),
+          ))),
+        )),
+        kind === 'concept' && S.lutop && S.lutop.length
+          ? h('div', { className: 'stlu' }, h('span', { className: 'stlul' }, '涨停家数 Top'), ...S.lutop.map((x) => h('span', { className: 'stluc', key: x.c, title: `${x.n} · 今日 ${sgn(x.p, 2)} · 5日 ${sgn(x.r5, 1)} · 龙头 ${x.ld || '—'}` }, x.n, h('b', null, x.lu))))
+          : null,
+        h('div', { className: 'note' }, '概念 / 行业指数为同花顺指数（ths_index_daily，千元→亿元）。涨停数、龙头按 ref.db 的 ths_member 成分匹配当日同花顺涨停池（剔 ST，龙头按 连板 → 封单 取最大）。'),
+      )
+    }
+
+    function ShortHotCard(props) {
+      const H = props.short && props.short.hot
+      if (!H || !H.rows || !H.rows.length) return null
+      return h(Card, { span: 'c-half', title: '强势个股 · 同花顺人气榜', sub: 'Top 30 · 名次变化 / 今涨 / 5 日 / 换手 / 主力净额', tag: `${md(H.d)} · 涨停 ${H.lu} · 新进 ${H.new}` },
+        h('div', { className: 'stscroll' }, h('table', { className: 'sttbl' },
+          stTh(['#', { t: '股票', l: true }, '今涨', '5日', '换手%', '主力亿', '板']),
+          h('tbody', null, ...H.rows.slice(0, 18).map((x) => h('tr', { key: x.c, title: x.rs || '' },
+            h('td', { className: 'num' }, x.r, x.new ? h('i', { className: 'stnew' }, '新') : x.dl ? h('i', { className: x.dl > 0 ? 'stu' : 'std' }, (x.dl > 0 ? '▲' : '▼') + Math.abs(x.dl)) : null),
+            h('td', { className: 'stleft' }, x.n, x.st ? h('i', { className: 'stflag' }, 'ST') : null),
+            h('td', { className: 'num ' + stBcls(x.p) }, sgn(x.p, 1)),
+            h('td', { className: 'num ' + stBcls(x.r5) }, sgn(x.r5, 1)),
+            h('td', { className: 'num' }, isNum(x.to) ? x.to.toFixed(1) : '—'),
+            h('td', { className: 'num ' + stBcls(x.net) }, stYi(x.net)),
+            h('td', { className: 'num' }, x.b ? h('span', { className: 'stb ' + stBoard(x.b) }, x.b + '板') : '—'),
+          ))),
+        )),
+        h('div', { className: 'note' }, '人气榜 = 同花顺热榜 Top30。▲/▼ = 较上一榜日名次变化，「新」= 上一榜日未进 Top30。今涨 / 5 日 / 换手 / 主力净额由本地库按同一交易日补齐，「板」= 当日同花顺涨停池连板数。热榜不代表未来收益。'),
+      )
+    }
+
+    function ShortLhbCard(props) {
+      const H = props.short && props.short.lhb
+      if (!H) return null
+      const lbRow = (x, v) => h('div', { className: 'stlbrow', key: x.c + '|' + x.rsFull }, h('span', null, x.n), h('span', { className: 'num ' + stBcls(v) }, stYi(v)))
+      return h(Card, { span: 'c-main', title: '龙虎榜 · 当日', sub: '净买榜 / 机构专用席位 / 活跃营业部 · 同一股票取成交额最大的主榜理由', tag: `${md(H.d)} · ${H.n} 只` },
+        h('div', { className: 'stkpis' },
+          stKpi('上榜', String(H.n), `原始 ${H.rows} 条`),
+          stKpi('主榜净买', stYi(H.net)),
+          stKpi('机构净买', stYi(H.inst), `净买 ${H.instStocks} 只`),
+          stKpi('净买家数', String(H.pos), `共 ${H.n} 只`),
+        ),
+        h('div', { className: 'stscroll' }, h('table', { className: 'sttbl' },
+          stTh([{ t: '股票', l: true }, '涨跌', '净买亿', '净买占比%', '机构亿', { t: '上榜原因', l: true }]),
+          h('tbody', null, ...H.buy.map((x) => h('tr', { key: x.c + '|' + x.rsFull, title: x.rsFull },
+            h('td', { className: 'stleft' }, x.n, x.to == null ? null : h('span', { style: { color: C.dim2, marginLeft: 6, fontSize: 10 } }, x.to + '%')),
+            h('td', { className: 'num ' + stBcls(x.p) }, sgn(x.p, 1)),
+            h('td', { className: 'num ' + stBcls(x.net) }, isNum(x.net) ? (x.net > 0 ? '+' : '') + x.net.toFixed(2) : '—'),
+            h('td', { className: 'num' }, isNum(x.rate) ? x.rate.toFixed(1) : '—'),
+            h('td', { className: 'num ' + stBcls(x.inst) }, isNum(x.inst) ? (x.inst > 0 ? '+' : '') + x.inst.toFixed(2) : '—'),
+            h('td', { className: 'stleft rs', title: x.rsFull }, x.rs),
+          ))),
+        )),
+        h('div', { className: 'stlhbcols' },
+          h('div', null, h('div', { className: 'stsub' }, '机构净买 Top'), ...(H.instBuy || []).slice(0, 5).map((x) => lbRow(x, x.inst))),
+          h('div', null, h('div', { className: 'stsub' }, '机构净卖 Top'), ...(H.instSell || []).slice(0, 4).map((x) => lbRow(x, x.inst))),
+          h('div', null, h('div', { className: 'stsub' }, '净卖榜 Top'), ...(H.sell || []).slice(0, 5).map((x) => lbRow(x, x.net))),
+          h('div', null, h('div', { className: 'stsub' }, '活跃席位 Top'), ...(H.seats || []).slice(0, 5).map((x, i) => h('div', { className: 'stlbrow', key: i, title: x.n }, h('span', null, x.n), h('span', { className: 'num red' }, stYi(x.v))))),
+        ),
+        h('div', { className: 'note' }, '净买 / 净卖来自 Tushare top_list；机构净买 = 「机构专用」席位的 net_buy 合计，按同一 (股票, 上榜理由) 匹配。一只股票有多个上榜理由时取 l_amount 最大的一条为主榜，避免重复计数；活跃席位剔除了 自然人 / 中小投资者 / 机构投资者 等非营业部口径。'),
+      )
+    }
+
     function RiskCard(props) {
       const items = props.items || []
       if (!items.length) return null
@@ -2168,6 +2424,29 @@ window.__ModuleLoader__.load({
           ),
           h('div', { className: 'grid mt' }, safe('复盘情绪', () => Emotion7Card({ review7: d.review7 }))),
           h('div', { className: 'grid mt' }, safe('涨停梯队', () => LadderCard({ lim: d.lim, limit: d.limit }))),
+
+          safe('分节·短线', () => SectionBand({
+            title: '短线增强 · 同花顺 × 本地',
+            sub: '涨停池 · 连板晋级 · 强势板块 · 人气榜 · 龙虎榜',
+            note: d.short
+              ? `THS ${md(d.short.thsD || '')}${d.short.lag ? ` · 滞后 ${d.short.lag} 日` : ''}${d.short.lhbD ? ` · LHB ${md(d.short.lhbD)}` : ''}`
+              : '',
+          })),
+          h('div', { className: 'grid mt' }, safe('THS 情绪指数', () => ShortSpecialCard({ short: d.short }))),
+          h('div', { className: 'grid mt' }, safe('涨停全览', () => ShortPoolCard({ short: d.short }))),
+          h(
+            'div',
+            { className: 'grid mt' },
+            safe('连板梯队·THS', () => ShortLadderCard({ short: d.short })),
+            safe('人气榜', () => ShortHotCard({ short: d.short })),
+          ),
+          h(
+            'div',
+            { className: 'grid mt' },
+            safe('强势概念', () => ShortSectorCard({ short: d.short, kind: 'concept' })),
+            safe('强势行业', () => ShortSectorCard({ short: d.short, kind: 'ind' })),
+          ),
+          h('div', { className: 'grid mt' }, safe('龙虎榜', () => ShortLhbCard({ short: d.short }))),
 
           safe('分节·个股', () => SectionBand({ title: '个股', sub: '涨停分布 · 主力资金', note: '当日' })),
           h(
