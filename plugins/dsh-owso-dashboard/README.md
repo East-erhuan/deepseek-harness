@@ -5,6 +5,8 @@
 面板读数直接读 `market-dashboard\out\snapshot_<日期>.json`，那是 `build.py` 每次重算同时写给完整看板的数据，所以两边永远一致，不需要在插件里重算任何指标。
 短线增强（`payload.short`）由 `market-dashboard\short_term.py` 生成：本地库（`dashboard.db` 的 `limit_d` / `mfdc` / 新表 `lhb`、`lhb_inst`，`local_kline.db`、`daily_basic.db`）与同花顺增补库（`E:\Quant\data\ths_extra.db` 的涨停池 / 人气榜 / 概念行业指数，`ref.db` 的 `ths_member` 成分）合并。同花顺数据日可能落后于本地日线，卡片标题和分节条会标 THS 日期与「滞后 N 日」。
 
+> 兼容性：0.2.1 起要求 DSH `^0.4.0-rc.1`（0.4.0-alpha.2 起 Timer 服务键迁到 `std:timer`）。
+
 ## 安装
 
 已经用 `plugin_manager` 装进 desktop profile 的话，重启 DSH 或刷新页面就能在侧栏看到「owso 看板」。从零装一次：
@@ -46,6 +48,13 @@ owso-dashboard/
 （`OWSO_SUMMARY_FILE` 喂摘要给 `scripts/ssr-check.mjs`、`scripts/preview.mjs`）。
 
 改完 `lib/` 下的文件，`set_plugin` 关一次再开一次（entry id `include:owso-dashboard`）即可热重载；刷新页面看 Client 半边。
+
+## 0.2.1 兼容修复（2026-12-29）
+
+- 适配 **DSH 0.4.0-rc.1**：Timer 服务键 `timer` → `std:timer`（旧注入会让插件一直 `pending`，面板 / `owso_status` 不可用）。
+- 修复 DSH 0.4 的 `value is not lossless JSON`：`compact()` 输出前把 Python `round` 产生的 `-0.0` 归一为 `0`。
+- `package.json` 升 0.2.1 并声明 `engines.dsh: "^0.4.0-rc.1"`。同因停用的 `dsh-quant-db-refresh` 已一并修好。
+- 详见 [CHANGELOG.md](./CHANGELOG.md) 的 0.2.1 段。
 
 ## 0.2.0 更新（2026-12-22）
 

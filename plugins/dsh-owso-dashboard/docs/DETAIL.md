@@ -2,6 +2,8 @@
 
 在 DSH 里直接看 owso 市场看板，不用切浏览器。面板读的是 `market-dashboard` 每日更新后写出的快照，**读数和完整看板完全同源**（同一个 payload，只是裁掉了浏览器用不上的长序列）。
 
+> 兼容性：0.2.1 起要求 **DSH `^0.4.0-rc.1`**（`engines.dsh`）；Timer 服务键为 `std:timer`。
+
 ## 面板上有哪些东西
 
 版式照抄 `market-dashboard\template.html` 那张深色看板（同一套配色、同一套 12 栏卡片栅格），图表用原生 SVG 重画，省掉 ECharts。
@@ -184,6 +186,8 @@ DSH 需要登录，脚本默认的 `OWSO_BASE` 可能取不到 `/owso/api/summar
 
 ## 排错
 
+- **DSH 升级后 owso 面板不见了 / `owso_status` unknown tool** → 看 `plugin_manager action=list_plugins` 的 `fiberPhase` 是否 `pending`。DSH 0.4.0-alpha.2 起 Timer 服务键迁到 `std:timer`，`lib/index.js` 的 `inject` 必须是 `['webServer','tools','std:timer']`（0.2.1 已修）；旧 `timer` 注入的插件不会激活。
+- **`owso_status` 报 `value is not lossless JSON`** → DSH 0.4 的 tool output 校验拒绝 `-0`（Python `round(-0.001,2)` 会写出 `-0.0`）。0.2.1 在 `compact()` 输出前用 `lossless()` 把嵌套对象 / 数组里的 `-0` 统一归一为 `0`。
 - **面板显示「还没有看板快照」** → `market-dashboard\out\` 里没有 `snapshot_*.json`，点「刷新数据」或手动 `update.bat`。
 - **刷新报 `spawn EPERM`** → 子进程曾用管道接输出，受限沙箱下会失败；现在改成写日志文件 fd，不再依赖管道。
 - **刷新 exit ≠ 0** → 面板上会显示日志尾巴；详细日志在 `market-dashboard\logs\plugin_update_年月.log`，和计划任务写的 `update_年月.log` 是两份。

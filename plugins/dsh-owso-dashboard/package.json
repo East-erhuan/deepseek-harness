@@ -1,6 +1,6 @@
 {
   "name": "dsh-owso-dashboard",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "owso 市场看板：DSH 原生面板直读 daily 快照，给出状态机仓位上限、0AMV 活筹、市场广度、涨停梯队与风险水位；2026-12-22 新增同花顺 × 本地短线增强（涨停池/连板晋级/强势板块/人气榜/龙虎榜）。",
   "type": "module",
@@ -23,7 +23,8 @@
     "README.md"
   ],
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": "^0.4.0-rc.1"
   },
   "dsh": {
     "bundle": {

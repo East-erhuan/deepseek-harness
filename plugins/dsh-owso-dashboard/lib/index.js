@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
 
 export const name = 'owso-dashboard'
-export const inject = ['webServer', 'tools', 'timer']
+// DSH 0.4.0-alpha.2 起 Timer 服务键迁到 `std:timer`（旧的 `timer` 注入会让插件一直 pending）。
+// ctx.timeout() 等 helper 仍混入 ctx，但调用方必须先注入 `std:timer`。
+export const inject = ['webServer', 'tools', 'std:timer']
 
 // ---------------------------------------------------------------------------
 // 路径：插件与 market-dashboard 同在工作区 05-选股策略 下，默认取同级目录。
@@ -106,6 +108,19 @@ function ymd(d) {
 
 function tail(arr, n) {
   return Array.isArray(arr) ? arr.slice(-n) : []
+}
+
+// DSH 0.4 校验 tool output 为 lossless JSON：-0 经 JSON 往返会变成 0，会被判为有损。
+// Python 的 round(-0.001, 2) 会写出 -0.0，这里在 compact() 输出前统一归一（连同嵌套数组/对象）。
+function lossless(v) {
+  if (typeof v === 'number') return Object.is(v, -0) ? 0 : v
+  if (Array.isArray(v)) return v.map(lossless)
+  if (v && typeof v === 'object') {
+    const o = {}
+    for (const k of Object.keys(v)) o[k] = lossless(v[k])
+    return o
+  }
+  return v
 }
 
 const KPI_PICK = [
@@ -277,7 +292,7 @@ function compact(dir, doc) {
       }
     : null
 
-  return {
+  return lossless({
     ok: true,
     source: 'market-dashboard',
     dir,
@@ -420,7 +435,7 @@ function compact(dir, doc) {
     },
     snapshots: doc.snapshots.slice(0, 10).map((s) => s.date),
     links: { dashboard: `${BASE}/dashboard` },
-  }
+  })
 }
 
 // ---------------------------------------------------------------------------

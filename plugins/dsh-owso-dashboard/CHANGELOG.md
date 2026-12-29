@@ -1,5 +1,27 @@
 # 更新日志 · dsh-owso-dashboard
 
+## 0.2.1 — 2026-12-29 · 适配 DSH 0.4.0-rc.1 热修
+
+### 修复
+
+- **插件在 DSH 0.4 里不激活**：DSH 0.4.0-alpha.2 把 Timer 服务键从 `timer` 迁到 `std:timer`。`lib/index.js` 的 `inject`
+  由 `['webServer','tools','timer']` 改为 `['webServer','tools','std:timer']`；旧的 `timer` 注入会让 `fiberPhase`
+  一直是 `pending`，表现为面板消失 / `owso_status` 报 unknown tool（快照文件本身没丢）。
+- **`owso_status` 报 `value is not lossless JSON`**：DSH 0.4 的 tool output 校验拒绝 `-0`（JSON 往返会变成 `0`）。
+  Python `round(-0.001, 2)` 写出的 `-0.0` 在 `review7.ind[*].f` 与 `short.pool.items[*].net` 出现过；`compact()`
+  输出前新增 `lossless()` 深度归一（`-0` → `0`，保留嵌套数组 / 对象）。
+- `package.json`：`0.2.0` → `0.2.1`，新增 `engines.dsh: "^0.4.0-rc.1"`。
+- 同一 Timer 迁移也修好了 `dsh-quant-db-refresh`（同样 `timer` → `std:timer`），否则它的面板与 `quant_db_*` 工具也 pending。
+
+### 验证（DSH 0.4.0-rc.1）
+
+- `plugin_manager` 显示 `include:owso-dashboard` `enabled:true · fiberPhase:active`，`owso_status` / `owso_refresh` 工具重新可用。
+- `owso_status` 正常返回 `20261228` 快照（生成 2026-12-28 19:31，状态机「撤退」、仓位上限 0–2 成）：
+  涨停 54 / 跌停 61；同花顺涨停池 53 只（ST 9）、最高 3 连板、1进2 25%、连板晋级 22.2%、昨停溢价 +1.78%；
+  龙虎榜 69 只、净买 +12.6 亿、机构 -0.54 亿、买一 神州信息 +2.49 亿。
+- 离线 SSR：`render ok 733600 bytes` + `boundary ok`（12-28 的 `/owso/api/summary` 摘要）。
+- DSH 0.4 升级说明所涉其他面（webServer / tools / sidebar.panellist / main slot / `__ModuleLoader__`）无破坏性变更。
+
 ## 0.2.0 — 2026-12-22 · 短线增强（同花顺 × 本地）
 
 ### 新增

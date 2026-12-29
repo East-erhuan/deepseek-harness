@@ -23,7 +23,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const name = 'quant-db-refresh';
-export const inject = ['webServer', 'tools', 'timer'];
+// DSH 0.4.0-alpha.2 起 Timer 服务键迁到 `std:timer`（旧的 `timer` 注入会让插件一直 pending）。
+export const inject = ['webServer', 'tools', 'std:timer'];
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = process.env.QUANT_ROOT || 'E:\\Quant';
