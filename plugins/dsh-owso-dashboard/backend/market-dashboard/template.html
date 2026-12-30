@@ -250,7 +250,7 @@ table.sttbl{width:100%;border-collapse:collapse;font-size:11px}
 
 <div class="grid" style="margin-top:12px">
   <div class="card ind">
-    <h3>国家队宽基 ETF 规模与净申赎 <em>15 只合计 · 份额 × 收盘价（含科创板 4 只；份额 T+1，当日未公布则净申赎留空）</em>
+    <h3>国家队宽基 ETF 申购 · 规模与净申赎 <em>15 只合计 · 份额 × 收盘价（含科创板 4 只；份额 T+1，当日未公布则净申赎留空）</em>
       <span class="tag" id="ntaum-tag"></span></h3>
     <div class="chart" id="ch-ntaum" style="height:200px"></div>
     <div class="note" id="ntaum-note"></div>
@@ -733,8 +733,11 @@ const ax=(o={})=>Object.assign({axisLine:{lineStyle:{color:C.line}},
   document.getElementById('ntaum-tag').textContent=E.tag;
   document.getElementById('ntaum-note').textContent=
     '解读：规模 20 日变化 '+(E.chg20==null?'—':(E.chg20>0?'+':'')+E.chg20+'%')+'，'+E.judge+'。'
+    +'　申购放量：5 日净申赎 '+(E.f5==null?'—':(E.f5>0?'+':'')+Math.round(E.f5)+' 亿')
+    +'，5 日申购强度 '+(E.vol5==null?'—':E.vol5.toFixed(2)+'×')+'，5 日净申赎历史分位 '+(E.pct5==null?'—':E.pct5+'%')+' → '+E.sig+'；'
+    +'强度 = 近 5 个有效交易日净申赎合计 ÷（前 20 个有效交易日日均 |净申赎| × 5）；强度 ≥1.8× 为明显放量申购（疑似护盘），≥1.2× 为偏强；绝对额历史分位 ≥90% 为历史高位（疑似护盘），≥75% 为偏强（自定义阈值）。'
     +'　净申赎 = 当日份额变动 × 收盘价，正（红柱）= 资金申购进场，负（绿柱）= 赎回离场；'
-    +'份额只增不减的拆分会让整条线跳升，本图右轴柱可直接看出来是申购还是赎回。';
+    +'与下方「国家队宽基 ETF 成交额放量」同向时，护盘信号更强；份额只增不减的拆分会让整条线跳升。';
 })();
 
 /* ---------- 上证指数日 K ---------- */

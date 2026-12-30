@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "owso Dashboard",
-    "description": "The owso market dashboard inside DSH: regime-driven position cap, 0AMV float-cap activity, market breadth, limit-up ladder and risk gauges, with one-click refresh and a link to the full board. Since 2026-12-22 it also ships a THS × local short-term suite: limit-up pool, streak promotion, strong sectors, popularity ranks and the dragon-tiger list.",
+    "description": "The owso market dashboard inside DSH: regime-driven position cap, 0AMV float-cap activity, market breadth, limit-up ladder and risk gauges, with one-click refresh and a link to the full board. Since 2026-12-22 it also ships a THS × local short-term suite: limit-up pool, streak promotion, strong sectors, popularity ranks and the dragon-tiger list. Since 2026-12-30 it also shows the national-team broad-based ETF net subscriptions (share change → net subscription, 5-day intensity / historical percentile → volume-up signal), placed before the ETF turnover-volume card.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -394,6 +394,19 @@ function compact(dir, doc) {
       hspe: p.hspe ? { cur: p.hspe.cur, pct: p.hspe.pct, tag: stripHtml(p.hspe.tag || '') } : null,
     },
     etf: etfBlock(p.ntetf),
+    // 国家队宽基 ETF 申购（份额变动折算净申赎）：排在 etf（宽基放量）之前展示
+    ntaum: p.ntaum
+      ? {
+          d: tail(p.ntaum.d, 120),
+          aum: tail(p.ntaum.aum, 120),
+          flow: tail(p.ntaum.flow, 120),
+          cur: p.ntaum.cur, f20: p.ntaum.f20, f5: p.ntaum.f5,
+          chg20: p.ntaum.chg20, judge: p.ntaum.judge, tag: p.ntaum.tag,
+          ld: p.ntaum.ld ?? null, lf: p.ntaum.lf ?? null,
+          base20: p.ntaum.base20 ?? null, vol5: p.ntaum.vol5 ?? null,
+          pct5: p.ntaum.pct5 ?? null, sig: p.ntaum.sig || '',
+        }
+      : null,
     review7: p.review7
       ? {
           d: p.review7.d || [],
@@ -802,6 +815,15 @@ function renderStatus(v) {
       const H = SH.lhb
       L.push(`- 龙虎榜 ${fmtD(H.d)}：${H.n} 只上榜 · 净买 ${H.net > 0 ? '+' : ''}${H.net} 亿 · 机构 ${H.inst > 0 ? '+' : ''}${H.inst} 亿 · 净买 ${H.pos} 只` + (H.buy?.[0] ? `；买一 ${H.buy[0].n} ${H.buy[0].net > 0 ? '+' : ''}${H.buy[0].net} 亿` : ''))
     }
+  }
+  if (v.ntaum && v.ntaum.cur) {
+    const N = v.ntaum
+    const dd = (x) => (x ? `${String(x).slice(4, 6)}/${String(x).slice(6, 8)}` : '—')
+    const yi = (x) => (x == null ? '—' : `${x > 0 ? '+' : ''}${Math.round(x).toLocaleString()} 亿`)
+    L.push('', `**国家队宽基 ETF 申购**（份额 T+1，截至 ${dd(N.ld)}）：最新 ${N.lf == null ? '—' : `${N.lf > 0 ? '+' : ''}${N.lf} 亿`}`
+      + ` · 5日 ${yi(N.f5)} · 20日 ${yi(N.f20)}（${N.judge || '—'}）`
+      + ` · 5日申购强度 ${N.vol5 == null ? '—' : N.vol5.toFixed(2) + '×'}${N.pct5 == null ? '' : ` · 5日净申赎历史分位 ${N.pct5}%`}（${N.sig || '—'}）`
+      + ` · 规模 ${Math.round(N.cur).toLocaleString()} 亿`)
   }
   if (v.risk?.length) {
     L.push('', '**风险水位**')

@@ -452,8 +452,37 @@ def valuation_block(d):
         aum = aum.dropna()
         keep2 = aum.tail(300).index
         cur_aum = float(aum.iloc[-1]) if len(aum) else 0.0
-        f20 = float(fl.tail(20).sum()) if len(fl) else 0.0
-        f5 = float(fl.tail(5).sum()) if len(fl) else 0.0
+        # 份额 T+1：最新一天 fl 常为 NaN。原来的 tail(20).sum() 会把缺失日当 0，少算最近一天。
+        # 改为「最近 N 个已披露净申赎的交易日」，f5/f20 口径不受披露时点影响。
+        valid = fl.dropna()
+        f20 = float(valid.tail(20).sum()) if len(valid) else 0.0
+        f5 = float(valid.tail(5).sum()) if len(valid) else 0.0
+        ld = str(valid.index[-1]) if len(valid) else None
+        lf = float(valid.iloc[-1]) if len(valid) else None
+        # 申购放量：近 5 日净申赎合计 ÷（前 20 个有效交易日日均 |净申赎| × 5）。
+        # 分母取绝对值，避免净申赎正负相抵时接近 0；阈值 1.8× / 1.2× 与成交额放量卡一致。
+        # 同时看 5 日净申赎绝对额在全部有效历史中的分位（作为「历史高位/偏强」的辅助标签）。
+        base20 = float(valid.iloc[-25:-5].abs().mean()) if len(valid) > 25 else np.nan
+        vol5 = float(f5 / (5.0 * base20)) if pd.notna(base20) and base20 > 0 else None
+        try:
+            rr5 = valid.rolling(5).sum().dropna()
+            pct5 = float((rr5 <= f5).mean()) * 100 if len(rr5) else None
+        except Exception:
+            pct5 = None
+        if vol5 is None and pct5 is None:
+            sig = "数据不足"
+        elif f5 <= 0:
+            sig = "净赎回，无申购放量"
+        elif vol5 is not None and vol5 >= 1.8:
+            sig = "明显放量申购（疑似护盘）"
+        elif vol5 is not None and vol5 >= 1.2:
+            sig = "申购偏强"
+        elif pct5 is not None and pct5 >= 90:
+            sig = "净申购历史高位（疑似护盘）"
+        elif pct5 is not None and pct5 >= 75:
+            sig = "净申购偏强"
+        else:
+            sig = "常规净申购（未放量）"
         chg20 = (cur_aum / float(aum.iloc[-21]) - 1) * 100 if len(aum) > 21 else np.nan
         judge2 = ("持续净申购（疑似托底）" if f20 > cur_aum * 0.05
                   else "净赎回（资金撤离）" if f20 < -cur_aum * 0.05 else "申赎基本平衡")
@@ -466,10 +495,17 @@ def valuation_block(d):
             "chg20": round(chg20, 1) if pd.notna(chg20) else None,
             "judge": judge2,
             "tag": f"今日规模 {cur_aum:,.0f} 亿 · 20 日 {f20:+,.0f} 亿 · 5 日 {f5:+,.0f} 亿",
+            "ld": ld, "lf": round(lf, 1) if lf is not None else None,
+            "base20": round(base20, 1) if pd.notna(base20) else None,
+            "vol5": round(vol5, 2) if vol5 is not None else None,
+            "pct5": round(pct5, 1) if pct5 is not None else None,
+            "sig": sig,
         }
     else:
         out["ntaum"] = {"d": [], "aum": [], "flow": [], "cur": 0, "f20": 0, "f5": 0,
-                        "chg20": None, "judge": "无数据", "tag": "无份额数据"}
+                        "chg20": None, "judge": "无数据", "tag": "无份额数据",
+                        "ld": None, "lf": None, "base20": None, "vol5": None, "pct5": None,
+                        "sig": "无数据"}
     return out
 
 

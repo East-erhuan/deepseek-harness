@@ -1873,6 +1873,98 @@ window.__ModuleLoader__.load({
       return C.dim2
     }
 
+    // ------------------------------------ 国家队宽基 ETF 申购（份额变动 → 净申赎）
+    function ntaumTone(v) {
+      if (!isNum(v)) return C.dim2
+      if (v >= 1.8) return C.up
+      if (v >= 1.2) return C.warn
+      return C.dim2
+    }
+
+    function NtaumCard(props) {
+      const e = props.ntaum
+      if (!e || !Array.isArray(e.flow) || !e.flow.length) return null
+      const d = e.d || []
+      let last = -1
+      for (let i = e.flow.length - 1; i >= 0; i -= 1) {
+        if (isNum(e.flow[i])) { last = i; break }
+      }
+      if (last < 0) return null
+      // 份额 T+1：末尾可能没有当日值 → 只画到最新已披露的份额日
+      const start = Math.max(0, last + 1 - 90)
+      const D = d.slice(start, last + 1)
+      const F = e.flow.slice(start, last + 1)
+      const n = F.length
+      const maxAbs = Math.max(100, ...F.filter(isNum).map((x) => Math.abs(x)))
+      const hi = Math.ceil(maxAbs / 100) * 100
+      const yOf = (v) => ((hi - v) / (hi * 2)) * 100
+      const ticks = [-hi, 0, hi]
+      const lf = isNum(e.lf) ? e.lf : F[n - 1]
+      const vc = ntaumTone(e.vol5)
+      const sig = e.sig || ''
+      const sigColor = (sig.includes('明显') || sig.includes('历史高位')) ? C.up : sig.includes('偏强') ? C.warn
+        : sig.includes('净赎回') ? C.down : C.dim2
+      const stat = (label, value, color) =>
+        h('div', { className: 'esitem' },
+          h('span', { className: 'eslab' }, label),
+          h('b', { className: 'num', style: color ? { color } : undefined }, value))
+      const pctScale = isNum(e.f20) && isNum(e.cur) && e.cur ? (e.f20 / e.cur) * 100 : null
+      const f5t = isNum(e.f5) ? `${e.f5 > 0 ? '+' : ''}${Math.round(e.f5).toLocaleString()} 亿` : '—'
+      const f20t = isNum(e.f20) ? `${e.f20 > 0 ? '+' : ''}${Math.round(e.f20).toLocaleString()} 亿` : '—'
+      const lft = isNum(lf) ? `${lf > 0 ? '+' : ''}${lf.toFixed(1)} 亿` : '—'
+      return h(Card, {
+          span: 'c-main',
+          title: '国家队宽基 ETF 申购',
+          sub: '15 只宽基 · 份额变动 × 收盘价算净申赎 · 份额 T+1',
+          tag: e.ld ? `截至 ${md(e.ld)}` : '',
+          tagColor: sigColor,
+        },
+        h('div', { className: 'esrow' },
+          stat(e.ld ? `最新净申赎 ${md(e.ld)}` : '最新净申赎', lft, lf > 0 ? C.up : lf < 0 ? C.down : undefined),
+          stat('5 日累计', f5t, e.f5 > 0 ? C.up : e.f5 < 0 ? C.down : undefined),
+          stat('20 日累计', f20t, e.f20 > 0 ? C.up : e.f20 < 0 ? C.down : undefined),
+          stat('规模', isNum(e.cur) ? `${Math.round(e.cur).toLocaleString()} 亿` : '—'),
+          stat('5 日申购强度', isNum(e.vol5) ? `${e.vol5.toFixed(2)}×` : '—', vc),
+          h('div', { className: 'esjudge', style: { color: sigColor, borderColor: `${sigColor}55` } }, sig || '—'),
+        ),
+        h(Plot, {
+            height: 160,
+            pad: [12, 18, 26, 52],
+            y: { lo: -hi, hi, ticks, fmt: (x) => `${x > 0 ? '+' : ''}${Math.round(x)}亿` },
+            xLabels: xLabelsFor(D, 7, md),
+          },
+          h('line', { key: 'zero', x1: 0, x2: 100, y1: yOf(0), y2: yOf(0),
+            stroke: 'rgba(139,147,163,.45)', strokeWidth: 1, vectorEffect: 'non-scaling-stroke' }),
+          ...F.map((v, i) => {
+            if (!isNum(v)) return null
+            const x = n > 1 ? (i / (n - 1)) * 100 : 50
+            const w = Math.max(0.5, (100 / Math.max(1, n)) * 0.62)
+            const y0 = yOf(0), y1 = yOf(v)
+            return h('rect', {
+              key: `bar${i}`,
+              x: x - w / 2,
+              y: Math.min(y0, y1),
+              width: w,
+              height: Math.max(0.4, Math.abs(y1 - y0)),
+              fill: v >= 0 ? 'rgba(240,72,62,.78)' : 'rgba(31,174,122,.72)',
+            })
+          }),
+        ),
+        h('div', { className: 'legend', style: { marginTop: 8 } },
+          h('span', null, h('i', { style: { background: C.up2 } }), '净申购（红柱）'),
+          h('span', null, h('i', { style: { background: C.down } }), '净赎回（绿柱）'),
+          h('span', null, `基准：前 20 个有效交易日日均 |净申赎| × 5 = ${isNum(e.base20) ? Math.round(e.base20 * 5).toLocaleString() : '—'} 亿`),
+        ),
+        h('div', { className: 'note' },
+          `20 日累计 ${f20t}，占规模 ${pctScale == null ? '—' : pctScale.toFixed(1) + '%'}，${e.judge || '—'}。`
+          + `5 日申购强度 = 近 5 个有效交易日净申赎合计 ÷（前 20 个有效交易日日均 |净申赎| × 5），`
+          + `当前 ${isNum(e.vol5) ? e.vol5.toFixed(2) + '×' : '—'}${isNum(e.pct5) ? '，5 日净申赎历史分位 ' + e.pct5 + '%' : ''}。`
+          + `强度 ≥1.8× → 明显放量申购（疑似护盘），≥1.2× → 偏强；绝对额历史分位 ≥90% → 历史高位，≥75% → 偏强（自定义阈值）。`
+          + `与下方「国家队宽基 ETF 放量」同向（成交额放量 + 净申购放量）时，护盘信号更强。`,
+        ),
+      )
+    }
+
     function EtfCard(props) {
       const e = props.etf
       if (!e || !Array.isArray(e.ratio) || !e.ratio.length) return null
@@ -2385,6 +2477,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'grid mt' }, safe('估值与性价比', () => ValuationCard({ valuation: d.valuation }))),
           h('div', { className: 'grid mt' }, safe('风险水位', () => RiskCard({ items: d.risk }))),
           h('div', { className: 'grid mt' }, safe('两融余额', () => MarginChart({ margin: d.margin }))),
+          h('div', { className: 'grid mt' }, safe('国家队 ETF 申购', () => NtaumCard({ ntaum: d.ntaum }))),
           h('div', { className: 'grid mt' }, safe('国家队 ETF 放量', () => EtfCard({ etf: d.etf }))),
 
           safe('分节·大盘', () => SectionBand({ title: '大盘', sub: '指数 · 活筹 · 广度 · 情绪', note: '全市场口径' })),
