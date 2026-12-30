@@ -690,16 +690,16 @@ export function apply(ctx, config = {}) {
 
   const refreshTool = {
     name: 'owso_refresh',
-    description: '重跑 owso 看板日更（python auto_update.py）：补本地 K 线缺口 → 拉 Tushare/新浪数据（含龙虎榜）→ 重算 0AMV 与五层指标 + 同花顺短线增强 → 重写 out/index.html 与快照。默认 --force 跳过 19:00 时间闸门，随时可跑。用户说“刷新看板”“更新数据”“把今天的行情补上”时使用。',
+    description: '重跑 owso 看板日更（python auto_update.py）：补本地 K 线缺口 → 拉 Tushare/新浪数据（含龙虎榜）→ 重算 0AMV 与五层指标 + 同花顺短线增强 → 重写 out/index.html 与快照。默认 force=true 跳过“看板已是最新”的短路强制重跑；但 19:00 前仍只按上一交易日处理，不会把盘中价当收盘。用户说“刷新看板”“更新数据”“把今天的行情补上”时使用。',
     parameters: {
       type: 'object',
       additionalProperties: false,
       properties: {
-        force: { type: 'boolean', description: '默认 true：忽略 auto_update 的 19:00 时间闸门' },
-        timeoutSec: { type: 'number', description: '超时秒数，默认 300' },
+        force: { type: 'boolean', description: '默认 true：跳过“看板已是最新”的短路强制重跑；19:00 前仍只处理上一交易日' },
+        timeoutSec: { type: 'number', minimum: 30, maximum: 900, description: '超时秒数，默认 300，最大 900' },
       },
     },
-    timeoutMs: 320_000,
+    timeoutMs: 920_000,
     output: {
       schema: { type: 'object', additionalProperties: true },
       render: (_a, v) => [{ type: 'text', text: renderRefresh(v) }],
@@ -783,7 +783,10 @@ function renderStatus(v) {
   const s = v.state || {}
   const L = []
   L.push(`**owso 看板 · ${v.date}（${v.weekday}）** · 生成 ${v.gen}${v.stale ? ' · ⚠️ 今日尚未更新' : ''}`)
-  L.push(`**状态机：${s.name}** ｜ 仓位上限 ${s.pos}（${s.score}）｜ 资金轴 0AMV ${s.fund ? '在 MA13 上方' : '在 MA13 下方'} ｜ 广度轴 站上 MA20 ${(s.breadth * 100).toFixed(1)}%`)
+  const brTxt = typeof s.breadth === 'number' && Number.isFinite(s.breadth)
+    ? `${(s.breadth * 100).toFixed(1)}%`
+    : '—'
+  L.push(`**状态机：${s.name}** ｜ 仓位上限 ${s.pos}（${s.score}）｜ 资金轴 0AMV ${s.fund ? '在 MA13 上方' : '在 MA13 下方'} ｜ 广度轴 站上 MA20 ${brTxt}`)
   if (v.read?.length) L.push('', ...v.read.map((r) => `- ${r}`))
   L.push('')
   for (const k of v.kpi || []) L.push(`- ${k.t}：**${k.v}** ${k.d ? `（${k.d}）` : ''}${k.s ? ` · ${k.s}` : ''}`)
@@ -821,8 +824,8 @@ function renderStatus(v) {
     const dd = (x) => (x ? `${String(x).slice(4, 6)}/${String(x).slice(6, 8)}` : '—')
     const yi = (x) => (x == null ? '—' : `${x > 0 ? '+' : ''}${Math.round(x).toLocaleString()} 亿`)
     L.push('', `**国家队宽基 ETF 申购**（份额 T+1，截至 ${dd(N.ld)}）：最新 ${N.lf == null ? '—' : `${N.lf > 0 ? '+' : ''}${N.lf} 亿`}`
-      + ` · 5日 ${yi(N.f5)} · 20日 ${yi(N.f20)}（${N.judge || '—'}）`
-      + ` · 5日申购强度 ${N.vol5 == null ? '—' : N.vol5.toFixed(2) + '×'}${N.pct5 == null ? '' : ` · 5日净申赎历史分位 ${N.pct5}%`}（${N.sig || '—'}）`
+      + ` · 5日 ${yi(N.f5)} · 20日 ${yi(N.f20)} · ${N.judge || '—'}`
+      + ` · 5日申购强度 ${N.vol5 == null ? '—' : N.vol5.toFixed(2) + '×'}${N.pct5 == null ? '' : ` · 5日净申赎历史分位 ${N.pct5}%`} · ${N.sig || '—'}`
       + ` · 规模 ${Math.round(N.cur).toLocaleString()} 亿`)
   }
   if (v.risk?.length) {

@@ -20,6 +20,7 @@ window.__ModuleLoader__.load({
       dim: '#8b93a3',
       dim2: '#5d6577',
       up: '#f0483e',
+      up2: '#ff6b60',
       down: '#1fae7a',
       warn: '#e6a23c',
       info: '#4a9eff',
@@ -1097,14 +1098,16 @@ window.__ModuleLoader__.load({
         )
       }
 
-      const sealTxt = L.seal == null ? '' : ` · 封板 ${(L.seal * 100).toFixed(0)}%`
+      const sealTxt = L.seal == null ? '' : ` · 封板率 ${(L.seal * 100).toFixed(0)}%`
+      const allUp = isNum(old.up) ? old.up : null
+      const stGap = isNum(L.up) && allUp != null ? allUp - L.up : null
       return h(
         Card,
         {
           span: 'c-main',
           title: '涨停梯队 · 板块 × 连板',
-          sub: '全部涨停按申万一级归类，强度 = 最高板×10 + 二板以上×4 + 涨停数×3 − 平均炸板×2',
-          tag: `${t('upCount')} ${L.up} · 炸板 ${L.broken} · 最高 ${L.maxb}板${sealTxt}`,
+          sub: '非ST涨停按申万一级归类（limit_list_d / 开盘啦口径），强度 = 最高板×10 + 二板以上×4 + 涨停数×3 − 平均炸板×2',
+          tag: `非ST涨停 ${L.up} · 炸板 ${L.broken} · 最高 ${L.maxb}板${sealTxt}`,
         },
         h(
           'div',
@@ -1162,6 +1165,14 @@ window.__ModuleLoader__.load({
             ),
           ),
         ),
+        stGap != null && stGap > 0
+          ? h(
+              'div',
+              { className: 'note' },
+              `口径：本卡只用不含 ST 的涨停明细，所以榜单、炸板数和封板率都是非ST口径；`
+                + `上方 KPI 涨停 ${allUp} 含 ST，差额 ${stGap} 只，两者不要直接对比。`,
+            )
+          : null,
       )
     }
 

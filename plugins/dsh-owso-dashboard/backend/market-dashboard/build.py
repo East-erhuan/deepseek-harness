@@ -212,7 +212,10 @@ def limit_by_day(df):
     df["broken"] = df["touched"] & ~df["lu"]
 
     lu = df["lu"].astype(np.int8)
-    blk = (lu == 0).astype(np.int32).groupby(df["ts_code"]).cumsum()
+    # 连板要求「连续交易日」：停牌/缺行后再涨停必须重新从 1 板起算。
+    # breadth_by_day 已在同一张面板上算好 gap（与上一行日期的交易日序号差）。
+    cont = (df["gap"] == 1) & (lu == 1)
+    blk = (~cont).astype(np.int32).groupby(df["ts_code"]).cumsum()
     df["streak"] = lu.groupby([df["ts_code"], blk]).cumsum()
 
     g = df.groupby("trade_date")
@@ -227,7 +230,7 @@ def limit_by_day(df):
 
 
 # ---------------------------------------------------------------- 主计算
-def compute(start_load, start_write):
+def compute(start_load, start_write, eq_anchor=None):
     df = load_panel(start_load, "20991231")
     df = compute_amv(df)
     amv = amv_by_day(df)
@@ -243,6 +246,14 @@ def compute(start_load, start_write):
                  on="trade_date", how="left")
     m = m.sort_values("trade_date").reset_index(drop=True)
     m["eq_index"] = (1 + m["eq_ret"].fillna(0)).cumprod() * 1000
+    # 增量模式只载入最近 WARMUP_DAYS 天，cumprod 会从窗口起点重新以 1000 起算，
+    # 写回时与库里的历史序列接不上。用库中上一交易日的 eq_index 做锚点缩放，
+    # 保证右轴「全 A 等权指数」跨增量批次连续。
+    if eq_anchor:
+        ad, av = eq_anchor
+        hit = m.loc[m.trade_date == ad, "eq_index"]
+        if len(hit) and float(hit.iloc[0]) > 0 and av and float(av) > 0:
+            m["eq_index"] = m["eq_index"] * (float(av) / float(hit.iloc[0]))
     m["vol20"] = m["eq_ret"].rolling(20).std() * math.sqrt(250)
 
     # 指数与失真度
@@ -513,10 +524,14 @@ def review_block(upto=None, days=7):
     """近 N 个交易日短线复盘：板块轮动 / 资金流 / 涨停分布"""
     try:
         c = sqlite3.connect(DB)
-        dts = [r[0] for r in c.execute(
-            "SELECT DISTINCT trade_date FROM sw ORDER BY trade_date DESC LIMIT ?", (days,))]
+        # 先在 SQL 里按 upto 截断再取最近 N 天；否则历史日期的窗口会被最新 N 天占满而变空。
         if upto:
-            dts = [x for x in dts if x <= upto]
+            dts = [r[0] for r in c.execute(
+                "SELECT DISTINCT trade_date FROM sw WHERE trade_date<=? "
+                "ORDER BY trade_date DESC LIMIT ?", (upto, days))]
+        else:
+            dts = [r[0] for r in c.execute(
+                "SELECT DISTINCT trade_date FROM sw ORDER BY trade_date DESC LIMIT ?", (days,))]
         dts = sorted(dts)
         if not dts:
             c.close()
@@ -551,6 +566,9 @@ def review_block(upto=None, days=7):
                 "FROM mkt WHERE trade_date>=?", (d0,)):
             if td in dts:
                 mrow[td] = (lu, ld, brk, ms, amt)
+        # 「昨日涨停今日表现」的昨日必须是上一个真实交易日，不能是 limit_d 里上一个有记录的日子。
+        all_d = [r[0] for r in c.execute(
+            "SELECT trade_date FROM mkt WHERE trade_date<=? ORDER BY trade_date", (dts[-1],))]
         # ---- 情绪周期：昨日涨停今日表现 / 晋级率 / 一字板 / 早板 / 涨停成交额占比 ----
         ztcodes, ztamt = {}, {}
         for td, ts, times, amt in c.execute(
@@ -565,7 +583,8 @@ def review_block(upto=None, days=7):
         kst = {}
         themes = {}
         for td, th, lt, tag in c.execute(
-                "SELECT trade_date, theme, lu_time, tag FROM kpl WHERE trade_date>=?", (d0,)):
+                "SELECT trade_date, theme, lu_time, tag FROM kpl "
+                "WHERE trade_date>=? AND trade_date<=?", (d0, dts[-1])):
             if tag != "涨停":
                 continue
             s = kst.setdefault(td, {"n": 0, "yi": 0, "early": 0, "late": 0})
@@ -602,7 +621,6 @@ def review_block(upto=None, days=7):
 
         days_out = []
         emo_out = []
-        all_d = sorted(ztcodes)
         for td in dts:
             tops = sorted([(n, pct[n][td]) for n in pct
                            if pct[n].get(td) is not None], key=lambda x: -x[1])[:3]
@@ -737,8 +755,9 @@ def build_payload(df, upto=None):
     today = m.iloc[-1]
     prev = m.iloc[-2] if len(m) > 1 else today
     fund = bool(today.amv > today.ma13) if pd.notna(today.ma13) else False
-    b = float(today.above20) if pd.notna(today.above20) else 0.5
-    st = classify(fund, b)
+    # 广度轴：站上 MA20 的比例（0–1）。不要再用短名 b，后面梯队循环会用 b 当连板数。
+    br = float(today.above20) if pd.notna(today.above20) else 0.5
+    st = classify(fund, br)
 
     amv_pct = (today.amv / prev.amv - 1) * 100 if prev.amv else np.nan
     gap_ma = (today.amv / today.ma13 - 1) * 100 if today.ma13 else np.nan
@@ -822,7 +841,7 @@ def build_payload(df, upto=None):
     read.append(f'<span style="color:{c1}">活筹市值 <b>{today.amv/10000:.2f} 万亿</b>，'
                 f'在 MA13 {"上方" if fund else "下方"} <b>{abs(gap_ma):.1f}%</b>，'
                 f'已连续 <b>{run}</b> 日{"站在均线上" if fund else "压在均线下"}</span>')
-    bcls = "#f0483e" if b >= 0.55 else ("#e6a23c" if b >= 0.35 else "#1fae7a")
+    bcls = "#f0483e" if br >= 0.55 else ("#e6a23c" if br >= 0.35 else "#1fae7a")
     read.append(f'<span>站上 MA20 <b style="color:{bcls}">{today.above20*100:.1f}%</b>'
                 f'（前值 {prev.above20*100:.1f}%），'
                 f'60 日新高/新低 <b>{today.hi60}</b>/<b>{today.lo60}</b></span>')
@@ -916,9 +935,9 @@ def build_payload(df, upto=None):
         lim["maxb"] = int(du.times.max())
 
         lad = []
-        for b, g in du.groupby("times"):
+        for tb, g in du.groupby("times"):
             gg = g.sort_values(["open_times", "fm"])
-            lad.append({"b": int(b), "n": int(len(g)),
+            lad.append({"b": int(tb), "n": int(len(g)),
                         "names": gg["name"].head(10).tolist()})
         lim["ladder"] = sorted(lad, key=lambda x: -x["b"])
 
@@ -938,7 +957,7 @@ def build_payload(df, upto=None):
                 stocks.append({
                     "n": r["name"], "b": int(r["times"]),
                     "i": str(r["ind"]),
-                    "s": str(r["up_stat"] or ""),
+                    "s": "" if pd.isna(r["up_stat"]) else str(r["up_stat"]),
                     "t": None if pd.isna(fm) else int(fm),
                     "o": int(r["open_times"]),
                     "a": round(float(r["amt_yi"]), 1),
@@ -974,8 +993,10 @@ def build_payload(df, upto=None):
               "0~1", "1~3", "3~5", "5~7", "7~9", "≥9"]
     vals = [0] * 12
     if len(df):
-        dd = df[(df.trade_date == d) & df.pct.notna()]
-        edges = [-11, -9, -7, -5, -3, -1, 0, 1, 3, 5, 7, 9, 11]
+        # 与涨跌家数/广度同口径：只要当日有连续交易（ret_ok），停牌/无数据的旧 pct 不计入分布。
+        dd = df[(df.trade_date == d) & df.ret_ok]
+        # 两端要覆盖 20cm 创业板/科创板、30cm 北交所和新股首日，不能停在 ±11%。
+        edges = [-np.inf, -9, -7, -5, -3, -1, 0, 1, 3, 5, 7, 9, np.inf]
         cnt, _ = np.histogram(dd.pct.to_numpy() * 100, bins=edges)
         vals = cnt.tolist()
     greens = ["#0e6e50", "#128a63", "#16a374", "#1fae7a", "#2bbd88", "#37c98f"]
@@ -1129,7 +1150,7 @@ def build_payload(df, upto=None):
          "d": f"平 {today.flat} · 停牌/无数据 {today.n_stock-today.up-today.down-today.flat}",
          "dcls": "gry", "s": f"上涨占比 {today.up/max(today.up+today.down,1)*100:.0f}%"},
         {"t": "站上 MA20", "sub": "广度",
-         "v": f"{today.above20*100:.1f}%", "cls": "red" if b >= 0.55 else ("grn" if b < 0.35 else ""),
+         "v": f"{today.above20*100:.1f}%", "cls": "red" if br >= 0.55 else ("grn" if br < 0.35 else ""),
          "d": f"前值 {prev.above20*100:.1f}%", "dcls": cls_name(today.above20 - prev.above20),
          "s": f"60日新高 {today.hi60} / 新低 {today.lo60}"},
         {"t": "成交额", "sub": "两市",
@@ -1234,7 +1255,7 @@ def build_payload(df, upto=None):
         "gen": time.strftime("%Y-%m-%d %H:%M"),
         "state": {"name": st, "pos": POS_TXT[st], "color": COL[st],
                   "score": f"{POS[st]*100:.0f}%",
-                  "fund": int(fund), "breadth": round(b, 3)},
+                  "fund": int(fund), "breadth": round(br, 3)},
         "read": read, "kpi": kpi,
         "amv": amv_series, "breadth": breadth,
         "dist": {"labels": labels, "vals": vals, "colors": colors},
@@ -1261,6 +1282,14 @@ def cls_name(v):
     return "red" if v > 0 else ("grn" if v < 0 else "gry")
 
 
+def _write_atomic(path, text):
+    """先写同目录临时文件再原子替换，避免插件轮询时读到写了一半的快照/HTML。"""
+    tmp = f"{path}.tmp{os.getpid()}"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
 def render(payload):
     os.makedirs(OUT, exist_ok=True)
     tpl = open(TPL, encoding="utf-8").read()
@@ -1271,9 +1300,9 @@ def render(payload):
     html = tpl.replace("__ECHARTS__", ech).replace("__PAYLOAD__", js)
     html = html.replace("__DATE__", payload["date"])
     p1 = os.path.join(OUT, "index.html")
-    open(p1, "w", encoding="utf-8").write(html)
-    open(os.path.join(OUT, f"snapshot_{payload['date']}.json"), "w",
-         encoding="utf-8").write(json.dumps(payload, ensure_ascii=False, indent=1))
+    _write_atomic(p1, html)
+    _write_atomic(os.path.join(OUT, f"snapshot_{payload['date']}.json"),
+                  json.dumps(payload, ensure_ascii=False, indent=1))
     log(f"写出 {p1} ({len(html)/1024:.0f} KB)")
 
 
@@ -1308,7 +1337,17 @@ def main():
         mode = f"增量 (从 {start_load})"
     log(f"{mode}")
 
-    df, m, a = compute(start_load, start_write)
+    eq_anchor = None
+    if not args.rebuild and last:
+        c = sqlite3.connect(DB)
+        try:
+            row = c.execute("SELECT eq_index FROM mkt WHERE trade_date=?", (last,)).fetchone()
+        finally:
+            c.close()
+        if row and row[0] is not None:
+            eq_anchor = (last, float(row[0]))
+
+    df, m, a = compute(start_load, start_write, eq_anchor)
     if args.rebuild or not last:
         persist(m, a)
     else:

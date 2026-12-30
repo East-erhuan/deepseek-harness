@@ -187,6 +187,16 @@ DSH 需要登录，脚本默认的 `OWSO_BASE` 可能取不到 `/owso/api/summar
 //   $env:OWSO_SUMMARY_FILE='…\summary.json'; node scripts/preview.mjs
 ```
 
+## 0.3.1 修复（2026-12-30）
+
+- **状态机广度读数**：`owso_status` 的「广度轴 站上 MA20」现在读取真正的站上比例（20261230 为 20.3%），此前被 `build_payload` 里连板分组的循环变量覆盖成 3（显示 300.0%）。
+- **涨停梯队卡口径**：`LadderCard` 用的是不含 ST 的 `limit_list_d` / 开盘啦涨停明细，因此标题与标签改写为「非ST涨停」并在卡内说明「上方 KPI 含 ST，差额为 ST」；不再标成「全部涨停」。当前数据 41 只非ST + 8 只ST = 49 只，炸板率/封板率也各有口径，避免与上方 KPI 的 49 / 20 / 29% 混读。
+- **ETF 线色**：补齐 `C.up2`（`#ff6b60`），国家队宽基 ETF 放量卡的折线和图例、ETF 申购卡的图例不再因 `C.up2 == undefined` 而不可见。
+- **刷新工具**：`owso_refresh` 的说明改为「force 跳过『已是最新』短路，但 19:00 前仍按上一交易日」；`timeoutSec` 允许 30–900 秒，外层 `timeoutMs` 同步提升到 920 秒，避免请求 320 秒以上时工具先超时。
+- **数据新鲜度**：快照与 `out/index.html` 改为同目录临时文件 + 原子替换，避免插件轮询正好读到写了一半的 JSON。
+
+后端数据层的 0.3.1 修复（广度变量覆盖、0AMV 等权指数增量断点、涨跌分布漏股、停牌连板、历史复盘窗口、`nan` 文本、THS 样本不足、两融/LHB 补数）与实测见 `market-dashboard/README.md` 与仓库 `CHANGELOG.md` 的 0.3.1 段。
+
 ## 排错
 
 - **DSH 升级后 owso 面板不见了 / `owso_status` unknown tool** → 看 `plugin_manager action=list_plugins` 的 `fiberPhase` 是否 `pending`。DSH 0.4.0-alpha.2 起 Timer 服务键迁到 `std:timer`，`lib/index.js` 的 `inject` 必须是 `['webServer','tools','std:timer']`（0.2.1 已修）；旧 `timer` 注入的插件不会激活。

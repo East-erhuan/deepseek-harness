@@ -122,6 +122,18 @@ def _i(x):
         return None
 
 
+def _s(x):
+    """任意值 → 字符串；None/NaN/NaT → ""（避免把 float NaN 显示成 "nan"）。"""
+    if x is None:
+        return ""
+    try:
+        if pd.isna(x):
+            return ""
+    except Exception:
+        pass
+    return str(x)
+
+
 def _hhmm(s):
     """'09:25' / '092500' / '9:25:00' → 分钟数（当日 0 点起）；空 → None。"""
     if s is None:
@@ -140,9 +152,9 @@ def _hhmm(s):
 
 
 def _short_reason(r):
-    if not r:
+    s = _s(r).strip()
+    if not s:
         return ""
-    s = str(r).strip()
     if s in REASON_MAP:
         return REASON_MAP[s]
     for k, v in REASON_MAP.items():
@@ -323,9 +335,9 @@ def _pool_block(pool):
             "ms": _f(pd.to_numeric(r.get("max_seal_money"), errors="coerce") / 1e8, 2),
             "o": _i(r.get("open_times")) or 0,
             "st": bool(r.get("is_st")),
-            "i": str(r.get("industry") or ""),
-            "sec": str(r.get("sec") or ""),
-            "s": str(r.get("up_stat") or ""),
+            "i": _s(r.get("industry")),
+            "sec": _s(r.get("sec")),
+            "s": _s(r.get("up_stat")),
             "p": _f(r.get("pct"), 2),
             "a": _f(r.get("amt_yi"), 2),
             "to": _f(r.get("turnover_rate"), 1),
@@ -390,7 +402,9 @@ def _ladder_block(pool, all_pool, dates, ths_d, c):
         if d > ths_d:
             break
         g = by_date.get(d)
-        pg = by_date.get(dts[i - 1]) if i > 0 else None
+        # 必须对「上一个真实交易日」；池子为空或缺一天时，不能用更早的涨停日冒充昨天。
+        prev_td = _prev_date(dates, d)
+        pg = by_date.get(prev_td) if prev_td else None
         m = _metrics(g, pg) or {}
         if pg is not None and len(pg):
             pm = pct_by_date.get(str(d), {})
@@ -414,7 +428,7 @@ def _ladder_block(pool, all_pool, dates, ths_d, c):
         lianban.append({
             "c": str(r["ts_code"]), "n": str(r["name"]), "b": int(r["continue_day_cnt"]),
             "t": _hhmm(r.get("limit_up_time")),
-            "r": str(r.get("limit_up_reason") or ""),
+            "r": _s(r.get("limit_up_reason")),
             "seal": _f(pd.to_numeric(r.get("seal_money"), errors="coerce") / 1e8, 2),
             "st": bool(pd.to_numeric(r.get("is_st"), errors="coerce") == 1),
         })
@@ -468,7 +482,7 @@ def _sector_block(con_ths, c, dates, ths_d, pool):
         "SELECT DISTINCT trade_date FROM ths_index_daily WHERE trade_date<=? ORDER BY trade_date DESC LIMIT 25",
         (ths_d,))]
     dts = sorted(dts)
-    if len(dts) < 6:
+    if len(dts) < 2:
         return {}
     start = dts[0]
     try:
@@ -482,13 +496,18 @@ def _sector_block(con_ths, c, dates, ths_d, pool):
     m = df.set_index(["ts_code", "trade_date"])
     out = cat.set_index("ts_code").copy()
     try:
-        out["pct"] = pd.to_numeric(df[df.trade_date == ths_d].set_index("ts_code")["pct_chg"], errors="coerce")
+        cur = m.xs(ths_d, level=1)
+        out["pct"] = pd.to_numeric(cur["pct_chg"], errors="coerce")
         out["r1"] = out["pct"]
-        out["r3"] = (m.xs(ths_d, level=1)["close"] / m.xs(dts[-4], level=1)["close"] - 1) * 100
-        out["r5"] = (m.xs(ths_d, level=1)["close"] / m.xs(dts[-6], level=1)["close"] - 1) * 100
-        out["r10"] = (m.xs(ths_d, level=1)["close"] / m.xs(dts[-11], level=1)["close"] - 1) * 100
-        out["r20"] = (m.xs(ths_d, level=1)["close"] / m.xs(dts[-21], level=1)["close"] - 1) * 100
-        out["amt"] = pd.to_numeric(m.xs(ths_d, level=1)["amount"], errors="coerce") / 1e5  # 千元 → 亿
+        c0 = pd.to_numeric(cur["close"], errors="coerce")
+        # 历史样本不足时只留能算的周期；原先是 dts[-21] 直接越界，整块强势板块变空。
+        for col, off in (("r3", 4), ("r5", 6), ("r10", 11), ("r20", 21)):
+            if len(dts) >= off:
+                base = pd.to_numeric(m.xs(dts[-off], level=1)["close"], errors="coerce")
+                out[col] = (c0 / base - 1) * 100
+            else:
+                out[col] = np.nan
+        out["amt"] = pd.to_numeric(cur["amount"], errors="coerce") / 1e5  # 千元 → 亿
         # 前 5 日均额（不含当日）→ 量能倍数
         five = dts[-6:-1]
         try:
@@ -534,7 +553,7 @@ def _sector_block(con_ths, c, dates, ths_d, pool):
                 "r5": _f(r.get("r5"), 2), "r10": _f(r.get("r10"), 2),
                 "r20": _f(r.get("r20"), 2), "a": _f(r.get("amt"), 1),
                 "ar": _f(r.get("amtr"), 2), "lu": int(r.get("lu") or 0),
-                "ld": str(r.get("lead") or ""), "ldb": int(r.get("leadb") or 0),
+                "ld": _s(r.get("lead")), "ldb": int(r.get("leadb") or 0),
             })
         return rows
 
@@ -551,7 +570,7 @@ def _sector_block(con_ths, c, dates, ths_d, pool):
                 continue
             lutop.append({"c": str(code), "n": str(r["name"]), "lu": int(r["lu"]),
                           "p": _f(r.get("pct"), 2), "r5": _f(r.get("r5"), 2),
-                          "ld": str(r.get("lead") or ""), "ldb": int(r.get("leadb") or 0)})
+                          "ld": _s(r.get("lead")), "ldb": int(r.get("leadb") or 0)})
     except Exception:
         lutop = []
 
@@ -664,7 +683,7 @@ def _special_block(con_ths, ths_d):
             continue
         pct = _f(s["pct_chg"].iloc[0], 2)
         r5 = None
-        if len(s) >= 6 and pd.notna(s["close"].iloc[-1]) and pd.notna(s["close"].iloc[-1]):
+        if len(s) >= 6 and pd.notna(s["close"].iloc[0]) and pd.notna(s["close"].iloc[-1]):
             a, b = float(s["close"].iloc[0]), float(s["close"].iloc[-1])
             if b:
                 r5 = round((a / b - 1) * 100, 2)
@@ -748,7 +767,7 @@ def _lhb_block(c, upto):
                 "rate": _f(r.get("net_rate"), 1),
                 "inst": _f(r.get("inst_yi"), 2),
                 "rs": _short_reason(r.get("reason")),
-                "rsFull": str(r.get("all_reasons") or r.get("reason") or ""),
+                "rsFull": _s(r.get("all_reasons")) or _s(r.get("reason")),
                 "to": _f(r.get("turnover_rate"), 1),
                 "amt": _f(pd.to_numeric(r.get("amount"), errors="coerce") / 1e8, 1),
             })

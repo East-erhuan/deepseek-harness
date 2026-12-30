@@ -136,10 +136,13 @@ def fill_kline(p, days):
                 break
             if daily is not None and len(daily) and adj is not None and len(adj):
                 break
-            log(f"  {d} 数据未就绪，120 秒后重试 ({attempt + 1}/3)")
-            time.sleep(120)
-        if daily is None or not len(daily):
-            log(f"  {d} 拉取失败，跳过")
+            if attempt < 2:
+                log(f"  {d} 数据未就绪，120 秒后重试 ({attempt + 1}/3)")
+                time.sleep(120)
+            else:
+                log(f"  {d} 数据未就绪，已重试 3 次，放弃")
+        if daily is None or not len(daily) or adj is None or not len(adj):
+            log(f"  {d} 日线或复权因子缺失，跳过")
             continue
         df = daily[["ts_code", "trade_date", "open", "high", "low", "close", "vol", "amount"]].copy()
         a = adj[["ts_code", "adj_factor"]].copy()

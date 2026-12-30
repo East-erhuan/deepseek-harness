@@ -314,43 +314,49 @@ def pull_lhb(pro, c, days):
     只补库里没有的交易日；接口偶尔收盘后还没放出，空结果不写标记，下次自动重试。
     """
     have = set(r[0] for r in c.execute("SELECT DISTINCT trade_date FROM lhb"))
-    need = [d for d in days if d not in have]
+    have_i = set(r[0] for r in c.execute("SELECT DISTINCT trade_date FROM lhb_inst"))
+    need_l = [d for d in days if d not in have]
+    need_i = [d for d in days if d not in have_i]
+    need = sorted(set(need_l) | set(need_i))
     if not need:
         print("  lhb: 无缺口")
         return
     got, goti, empty = 0, 0, []
     for d in need:
-        try:
-            tl = pro.top_list(trade_date=d)
-        except Exception as exc:
-            print(f"  lhb {d}: {exc}")
-            tl = None
-        if tl is not None and len(tl):
-            keep = ["trade_date", "ts_code", "name", "close", "pct_change",
-                    "turnover_rate", "amount", "l_sell", "l_buy", "l_amount",
-                    "net_amount", "net_rate", "amount_rate", "float_values", "reason"]
-            for k in keep:
-                if k not in tl.columns:
-                    tl[k] = None
-            upsert(c, tl[keep].copy(), "lhb")
-            got += len(tl)
-        else:
-            empty.append(d)
-        time.sleep(0.2)
-        try:
-            ti = pro.top_inst(trade_date=d)
-        except Exception as exc:
-            print(f"  lhb_inst {d}: {exc}")
-            ti = None
-        if ti is not None and len(ti):
-            keep = ["trade_date", "ts_code", "exalter", "buy", "buy_rate",
-                    "sell", "sell_rate", "net_buy", "side", "reason"]
-            for k in keep:
-                if k not in ti.columns:
-                    ti[k] = None
-            upsert(c, ti[keep].copy(), "lhb_inst")
-            goti += len(ti)
-        time.sleep(0.2)
+        # 两张表各自判断缺口：不能因为统计单已入库，就永久跳过失败的席位明细重试。
+        if d in need_l:
+            try:
+                tl = pro.top_list(trade_date=d)
+            except Exception as exc:
+                print(f"  lhb {d}: {exc}")
+                tl = None
+            if tl is not None and len(tl):
+                keep = ["trade_date", "ts_code", "name", "close", "pct_change",
+                        "turnover_rate", "amount", "l_sell", "l_buy", "l_amount",
+                        "net_amount", "net_rate", "amount_rate", "float_values", "reason"]
+                for k in keep:
+                    if k not in tl.columns:
+                        tl[k] = None
+                upsert(c, tl[keep].copy(), "lhb")
+                got += len(tl)
+            else:
+                empty.append(d)
+            time.sleep(0.2)
+        if d in need_i:
+            try:
+                ti = pro.top_inst(trade_date=d)
+            except Exception as exc:
+                print(f"  lhb_inst {d}: {exc}")
+                ti = None
+            if ti is not None and len(ti):
+                keep = ["trade_date", "ts_code", "exalter", "buy", "buy_rate",
+                        "sell", "sell_rate", "net_buy", "side", "reason"]
+                for k in keep:
+                    if k not in ti.columns:
+                        ti[k] = None
+                upsert(c, ti[keep].copy(), "lhb_inst")
+                goti += len(ti)
+            time.sleep(0.2)
         c.commit()
     print(f"  lhb: +{got} 行 / 席位 +{goti} 行（{len(need)} 天，空 {empty}）")
 
@@ -366,7 +372,8 @@ def pull_margin(pro, c, start, end):
                                      n=("rzrqye", "size"))
     drop = g.index[g.n < 2].tolist()          # 单交易所 → 数据未出全，丢弃
     g = g[g.n >= 2].reset_index()[["trade_date", "rzrqye", "rzmre"]]
-    c.execute("DELETE FROM mg WHERE trade_date>=?", (start,))
+    # 只 upsert 本次拿到「两个交易所都出全」的日期；不要把 start 之后已有数据整段删掉，
+    # 否则某天只披露了单边（被丢弃）时，会把原来已完整的那一天一起删没。
     upsert(c, g, "mg")
     print(f"  margin: +{len(g)} 天" + (f"，丢弃未出全 {drop}" if drop else ""))
 
